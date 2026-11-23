@@ -26,9 +26,20 @@ STARTUP_EXPERIMENTS = {
     "b2_z1_vd12_geometry_guard_amp",
     "b2_z1_vd13_mount75_amp",
     "b2_z1_vd14_posture_amp",
+    "b2_z1_vd15_swing_rhythm_amp",
+    "b2_z1_vd16_load_balance_amp",
+    "b2_z1_vd17_amp_reference",
+    "b2_z1_vd18_dense_tracking_amp",
+    "b2_z1_vd19_clearance_heading_amp",
+    "b2_z1_vd20_alignment_amp",
+    "b2_z1_vd21_split_velocity_amp",
+    "b2_z1_vd22_staged_amp",
 }
 TUBE_EXPERIMENTS = {"b2_z1_vd10_hollow_gun_amp", "b2_z1_vd11_motion_quality_amp",
-                    "b2_z1_vd12_geometry_guard_amp", "b2_z1_vd13_mount75_amp", "b2_z1_vd14_posture_amp"}
+                    "b2_z1_vd12_geometry_guard_amp", "b2_z1_vd13_mount75_amp", "b2_z1_vd14_posture_amp",
+                    "b2_z1_vd15_swing_rhythm_amp", "b2_z1_vd16_load_balance_amp", "b2_z1_vd17_amp_reference",
+                    "b2_z1_vd18_dense_tracking_amp", "b2_z1_vd19_clearance_heading_amp", "b2_z1_vd20_alignment_amp",
+                    "b2_z1_vd21_split_velocity_amp", "b2_z1_vd22_staged_amp"}
 
 
 # add argparse arguments
@@ -73,6 +84,20 @@ parser.add_argument('--vd13-from', type=str, default=None,
                     help='Transfer VD12 policy/AMP into isolated mount75 VD13; reset optimizer/iteration/curricula.')
 parser.add_argument('--vd14-from', type=str, default=None,
                     help='Transfer VD13 policy/AMP and curriculum into posture VD14; reset optimizer/iteration.')
+parser.add_argument('--vd15-from', type=str, default=None,
+                    help='Transfer VD14 policy/AMP/curriculum into gait VD15; reset optimizer/iteration.')
+parser.add_argument('--vd16-from', type=str, default=None,
+                    help='Transfer VD15 policy/AMP/curriculum into load balance VD16; reset optimizer/iteration.')
+parser.add_argument('--vd17-from', type=str, default=None,
+                    help='Verified dual_cmd reference policy/AMP only; fresh Adam/iteration/curriculum. Empty starts fresh.')
+parser.add_argument('--vd19-from', type=str, default=None,
+                    help='Transfer VD14 policy/AMP/curriculum to isolated VD19; reset Adam/iteration. Empty starts fresh.')
+parser.add_argument('--vd20-from', type=str, default=None,
+                    help='Transfer VD14 policy/AMP/curriculum to isolated alignment VD20; reset Adam/iteration.')
+parser.add_argument('--vd21-from', type=str, default=None,
+                    help='Transfer the reviewed VD20 model_1000 policy/AMP/curriculum; reset Adam/iteration.')
+parser.add_argument('--vd22-from', type=str, default=None,
+                    help='Start a VD22 stage from its predecessor; retain policy/AMP, reset Adam and course.')
 parser.add_argument('--vd10-trace', action='store_true',
                     help='Save the first 120 actual 200 Hz VD10 tool/arm physics samples for local diagnosis.')
 parser.add_argument('--vd10-zero-action-probe-steps', type=int, default=0,
@@ -98,6 +123,55 @@ cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
 AppLauncher.add_app_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
+if args_cli.vd22_from is not None and (not args_cli.vd22_from or args_cli.resume or any(
+        getattr(args_cli, name) is not None for name in vars(args_cli)
+        if name != 'vd22_from' and (name.endswith('_from') or name.endswith('warm_start')))):
+    parser.error('--vd22-from requires a checkpoint and excludes other load modes')
+if args_cli.vd21_from is not None and (not args_cli.vd21_from or args_cli.resume or any(
+        value is not None for value in (
+            args_cli.vd2_warm_start, args_cli.vd3_warm_start, args_cli.vd4_warm_start, args_cli.vd5_warm_start,
+            args_cli.vd5_startup_from, args_cli.vd6_from, args_cli.vd7_from, args_cli.vd8_from,
+            args_cli.vd9_from, args_cli.vd9_warm_start, args_cli.vd10_from, args_cli.vd11_from,
+            args_cli.vd12_from, args_cli.vd13_from, args_cli.vd14_from, args_cli.vd15_from,
+            args_cli.vd16_from, args_cli.vd17_from, args_cli.vd19_from, args_cli.vd20_from,
+            args_cli.vd2_legacy_curve_level, args_cli.vd2_legacy_position_steps))):
+    parser.error('--vd21-from requires a checkpoint and is exclusive with all other load modes')
+if args_cli.vd20_from is not None and (args_cli.resume or any(value is not None for value in (
+        args_cli.vd2_warm_start, args_cli.vd3_warm_start, args_cli.vd4_warm_start,
+        args_cli.vd5_warm_start, args_cli.vd5_startup_from, args_cli.vd6_from,
+        args_cli.vd7_from, args_cli.vd8_from, args_cli.vd9_from, args_cli.vd9_warm_start,
+        args_cli.vd10_from, args_cli.vd11_from, args_cli.vd12_from, args_cli.vd13_from,
+        args_cli.vd14_from, args_cli.vd15_from, args_cli.vd16_from, args_cli.vd17_from, args_cli.vd19_from,
+        args_cli.vd2_legacy_curve_level, args_cli.vd2_legacy_position_steps))):
+    parser.error('--vd20-from is exclusive with all other checkpoint load modes')
+if args_cli.vd19_from is not None and (args_cli.resume or any(value is not None for value in (
+        args_cli.vd2_warm_start, args_cli.vd3_warm_start, args_cli.vd4_warm_start,
+        args_cli.vd5_warm_start, args_cli.vd5_startup_from, args_cli.vd6_from,
+        args_cli.vd7_from, args_cli.vd8_from, args_cli.vd9_from, args_cli.vd9_warm_start,
+        args_cli.vd10_from, args_cli.vd11_from, args_cli.vd12_from, args_cli.vd13_from,
+        args_cli.vd14_from, args_cli.vd15_from, args_cli.vd16_from, args_cli.vd17_from,
+        args_cli.vd2_legacy_curve_level, args_cli.vd2_legacy_position_steps))):
+    parser.error('--vd19-from is exclusive with all other checkpoint load modes')
+if args_cli.vd17_from is not None and (args_cli.resume or any(value is not None for value in (
+        args_cli.vd2_warm_start, args_cli.vd3_warm_start, args_cli.vd4_warm_start,
+        args_cli.vd5_warm_start, args_cli.vd5_startup_from, args_cli.vd6_from,
+        args_cli.vd7_from, args_cli.vd8_from, args_cli.vd9_from, args_cli.vd9_warm_start,
+        args_cli.vd10_from, args_cli.vd11_from, args_cli.vd12_from, args_cli.vd13_from,
+        args_cli.vd14_from, args_cli.vd15_from, args_cli.vd16_from))):
+    parser.error('--vd17-from is exclusive with every other checkpoint load mode')
+if args_cli.vd16_from is not None and (any(value is not None for value in (
+        args_cli.vd12_from, args_cli.vd13_from, args_cli.vd14_from, args_cli.vd15_from))
+        or any((args_cli.resume, args_cli.vd2_warm_start, args_cli.vd3_warm_start,
+                args_cli.vd4_warm_start, args_cli.vd5_warm_start, args_cli.vd5_startup_from,
+                args_cli.vd6_from, args_cli.vd7_from, args_cli.vd8_from, args_cli.vd9_from,
+                args_cli.vd9_warm_start, args_cli.vd10_from, args_cli.vd11_from))):
+    parser.error('--vd16-from is exclusive with all other load modes, including fresh start')
+if args_cli.vd15_from is not None and (args_cli.vd12_from is not None or args_cli.vd13_from is not None
+        or args_cli.vd14_from is not None or any((args_cli.resume, args_cli.vd2_warm_start,
+        args_cli.vd3_warm_start, args_cli.vd4_warm_start, args_cli.vd5_warm_start,
+        args_cli.vd5_startup_from, args_cli.vd6_from, args_cli.vd7_from, args_cli.vd8_from,
+        args_cli.vd9_from, args_cli.vd9_warm_start, args_cli.vd10_from, args_cli.vd11_from))):
+    parser.error('--vd15-from is exclusive with all other load modes, including fresh start')
 if args_cli.vd14_from is not None and (args_cli.vd12_from is not None or args_cli.vd13_from is not None or any((
         args_cli.resume, args_cli.vd2_warm_start, args_cli.vd3_warm_start, args_cli.vd4_warm_start,
         args_cli.vd5_warm_start, args_cli.vd5_startup_from, args_cli.vd6_from, args_cli.vd7_from,
@@ -293,19 +367,89 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         raise ValueError('--vd13-from requires experiment_name=b2_z1_vd13_mount75_amp')
     if args_cli.vd14_from is not None and agent_cfg.experiment_name != 'b2_z1_vd14_posture_amp':
         raise ValueError('--vd14-from requires experiment_name=b2_z1_vd14_posture_amp')
+    if args_cli.vd15_from is not None and agent_cfg.experiment_name != 'b2_z1_vd15_swing_rhythm_amp':
+        raise ValueError('--vd15-from requires experiment_name=b2_z1_vd15_swing_rhythm_amp')
+    if args_cli.vd16_from is not None and agent_cfg.experiment_name != 'b2_z1_vd16_load_balance_amp':
+        raise ValueError('--vd16-from requires experiment_name=b2_z1_vd16_load_balance_amp')
+    is_vd17 = agent_cfg.experiment_name == 'b2_z1_vd17_amp_reference'
+    if is_vd17 != bool(getattr(env_cfg, 'vd17_reference_profile', None)):
+        raise ValueError('VD17 reference environment and experiment must be used together')
+    if args_cli.vd17_from is not None and not is_vd17:
+        raise ValueError('--vd17-from requires the VD17 reference experiment')
+    if is_vd17:
+        from b2_z1.assets.vd17_contract import validate_environment_profile
+        validate_environment_profile(env_cfg, agent_cfg)
+    is_vd18 = agent_cfg.experiment_name == 'b2_z1_vd18_dense_tracking_amp'
+    if is_vd18 != bool(getattr(env_cfg, 'vd18_tracking_profile', None)):
+        raise ValueError('VD18 tracking environment and experiment must be used together')
+    if is_vd18:
+        from b2_z1.assets.vd18_contract import validate_environment_profile
+        validate_environment_profile(env_cfg, agent_cfg)
+    is_vd19 = agent_cfg.experiment_name == 'b2_z1_vd19_clearance_heading_amp'
+    if is_vd19 != bool(getattr(env_cfg, 'vd19_refinement_profile', None)):
+        raise ValueError('VD19 task and experiment must be used together')
+    if args_cli.vd19_from is not None and not is_vd19:
+        raise ValueError('--vd19-from requires the VD19 experiment')
+    if is_vd19:
+        from b2_z1.assets.vd19_contract import validate_environment_profile
+        validate_environment_profile(env_cfg)
+    is_vd20 = agent_cfg.experiment_name == 'b2_z1_vd20_alignment_amp'
+    is_vd21 = agent_cfg.experiment_name == 'b2_z1_vd21_split_velocity_amp'
+    is_vd22 = agent_cfg.experiment_name == 'b2_z1_vd22_staged_amp'
+    if is_vd22 != bool(getattr(env_cfg, 'vd22_stage_profile', None)) or (args_cli.vd22_from and not is_vd22):
+        raise ValueError('VD22 task, stage and load mode must be used together')
+    if is_vd22:
+        from b2_z1.assets.vd22_contract import validate_environment
+        validate_environment(env_cfg)
+        if not (args_cli.vd22_from or agent_cfg.resume):
+            raise ValueError('VD22 requires a source or a same-stage resume')
+    if (is_vd21 or is_vd22) != bool(getattr(env_cfg, 'vd21_speed_profile', None)):
+        raise ValueError('VD21 task and experiment must be used together')
+    if (is_vd20 or is_vd21 or is_vd22) != bool(getattr(env_cfg, 'vd20_alignment_profile', None)):
+        raise ValueError('VD20 task and experiment must be used together')
+    if args_cli.vd20_from is not None and not is_vd20:
+        raise ValueError('--vd20-from requires the VD20 experiment')
+    if is_vd20:
+        from b2_z1.assets.vd20_contract import validate_environment_profile
+        validate_environment_profile(env_cfg)
+    if args_cli.vd21_from is not None and not is_vd21:
+        raise ValueError('--vd21-from requires the VD21 experiment')
+    if is_vd21:
+        from b2_z1.assets.vd21_contract import validate_environment_profile
+        if not (args_cli.vd21_from or agent_cfg.resume):
+            raise ValueError('VD21 requires VD20 model_1000 transfer or a VD21 resume')
+        validate_environment_profile(env_cfg)
+    is_vd16 = agent_cfg.experiment_name == 'b2_z1_vd16_load_balance_amp'
+    if is_vd16 != bool(getattr(env_cfg, 'vd16_balance_profile', None)):
+        raise ValueError('VD16 balance environment and experiment must be used together')
+    is_vd15 = agent_cfg.experiment_name == 'b2_z1_vd15_swing_rhythm_amp'
+    if (is_vd15 or is_vd16) != bool(getattr(env_cfg, 'vd15_gait_profile', None)):
+        raise ValueError('VD15 gait environment and experiment must be used together')
     is_vd14 = agent_cfg.experiment_name == 'b2_z1_vd14_posture_amp'
-    if is_vd14 != bool(getattr(env_cfg, 'vd14_posture_profile', None)):
+    if (is_vd14 or is_vd15 or is_vd16 or is_vd19 or is_vd20 or is_vd21 or is_vd22) != bool(getattr(env_cfg, 'vd14_posture_profile', None)):
         raise ValueError('VD14 posture environment and experiment must be used together')
-    if (agent_cfg.experiment_name in {'b2_z1_vd13_mount75_amp', 'b2_z1_vd14_posture_amp'}) != bool(
+    if (agent_cfg.experiment_name in {'b2_z1_vd13_mount75_amp', 'b2_z1_vd14_posture_amp',
+                                    'b2_z1_vd15_swing_rhythm_amp', 'b2_z1_vd16_load_balance_amp', 'b2_z1_vd17_amp_reference',
+                                    'b2_z1_vd18_dense_tracking_amp', 'b2_z1_vd19_clearance_heading_amp', 'b2_z1_vd20_alignment_amp',
+                                    'b2_z1_vd21_split_velocity_amp', 'b2_z1_vd22_staged_amp'}) != bool(
             getattr(env_cfg, 'vd13_mount_profile', None)):
         raise ValueError('VD13 mount environment requires a VD13 or VD14 experiment')
-    if is_vd14:
+    if is_vd16:
+        from b2_z1.assets.vd16_contract import validate_environment_profile
+        validate_environment_profile(env_cfg)
+    elif is_vd15:
+        from b2_z1.assets.vd15_contract import validate_environment_profile
+        validate_environment_profile(env_cfg)
+    elif is_vd14:
         from b2_z1.assets.vd14_contract import validate_environment_profile
         validate_environment_profile(env_cfg)
     elif agent_cfg.experiment_name == 'b2_z1_vd13_mount75_amp':
         from b2_z1.assets.vd13_contract import validate_environment_profile
         validate_environment_profile(env_cfg)
-    if (agent_cfg.experiment_name in {'b2_z1_vd12_geometry_guard_amp', 'b2_z1_vd13_mount75_amp', 'b2_z1_vd14_posture_amp'}) != bool(
+    if (agent_cfg.experiment_name in {'b2_z1_vd12_geometry_guard_amp', 'b2_z1_vd13_mount75_amp',
+                                    'b2_z1_vd14_posture_amp', 'b2_z1_vd15_swing_rhythm_amp', 'b2_z1_vd16_load_balance_amp', 'b2_z1_vd17_amp_reference',
+                                    'b2_z1_vd18_dense_tracking_amp', 'b2_z1_vd19_clearance_heading_amp', 'b2_z1_vd20_alignment_amp',
+                                    'b2_z1_vd21_split_velocity_amp', 'b2_z1_vd22_staged_amp'}) != bool(
             getattr(env_cfg, 'vd12_geometry_profile', None)):
         raise ValueError('VD12 geometry environment and VD12 experiment name must be used together')
     if args_cli.vd10_probe_nominal_reset:
@@ -379,7 +523,10 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
             json.dump(runtime_asset, stream, indent=2, ensure_ascii=False)
         print("[INFO] VD3 runtime asset audit passed; contract saved to vd3_runtime_asset.json")
     if agent_cfg.experiment_name in TUBE_EXPERIMENTS:
-        if agent_cfg.experiment_name in {'b2_z1_vd13_mount75_amp', 'b2_z1_vd14_posture_amp'}:
+        if agent_cfg.experiment_name in {'b2_z1_vd13_mount75_amp', 'b2_z1_vd14_posture_amp',
+                                        'b2_z1_vd15_swing_rhythm_amp', 'b2_z1_vd16_load_balance_amp', 'b2_z1_vd17_amp_reference',
+                                        'b2_z1_vd18_dense_tracking_amp', 'b2_z1_vd19_clearance_heading_amp', 'b2_z1_vd20_alignment_amp',
+                                        'b2_z1_vd21_split_velocity_amp', 'b2_z1_vd22_staged_amp'}:
             from b2_z1.assets.vd13_runtime_contract import audit_vd13_runtime_asset as audit_vd10_runtime_asset
         else:
             from b2_z1.assets.vd10_runtime_contract import audit_vd10_runtime_asset
@@ -442,6 +589,21 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     if args_cli.vd14_from:
         print(f'[INFO]: VD14 posture adaptation from VD13 {args_cli.vd14_from}; '
               'retain policy/AMP/curriculum, reset optimizer/iteration')
+    if args_cli.vd15_from:
+        print(f'[INFO]: VD15 gait adaptation from VD14 {args_cli.vd15_from}; '
+              'retain policy/AMP/curriculum, reset optimizer/iteration')
+    if args_cli.vd16_from:
+        print(f'[INFO]: VD16 load/gait balance adaptation from VD15 {args_cli.vd16_from}; '
+              'retain policy/AMP/curriculum, reset optimizer/iteration')
+    if args_cli.vd19_from:
+        print(f'[INFO]: VD19 clearance/yaw adaptation from VD14 {args_cli.vd19_from}; '
+              'retain policy/AMP/curriculum, reset optimizer/iteration')
+    if args_cli.vd20_from:
+        print(f'[INFO]: VD20 base/gun alignment adaptation from VD14 {args_cli.vd20_from}; '
+              'retain policy/AMP/curriculum, reset optimizer/iteration')
+    if args_cli.vd21_from:
+        print(f'[INFO]: VD21 split velocity adaptation from {args_cli.vd21_from}; '
+              'retain policy/AMP/curriculum, reset optimizer/iteration')
     legacy = None
     if args_cli.vd2_legacy_curve_level is not None:
         legacy = (args_cli.vd2_legacy_curve_level, args_cli.vd2_legacy_position_steps)
@@ -459,6 +621,13 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         vd12_from=args_cli.vd12_from,
         vd13_from=args_cli.vd13_from,
         vd14_from=args_cli.vd14_from,
+        vd15_from=args_cli.vd15_from,
+        vd16_from=args_cli.vd16_from,
+        vd17_from=args_cli.vd17_from,
+        vd19_from=args_cli.vd19_from,
+        vd20_from=args_cli.vd20_from,
+        vd21_from=args_cli.vd21_from,
+        vd22_from=args_cli.vd22_from,
     )
     if args_cli.vd10_probe_nominal_reset:
         # Validate/load the checkpoint against its original training reset
@@ -595,7 +764,8 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
             raise ValueError('VD10 probe needs --vd10-trace and 1..250 zero-action or 1..2000 policy steps')
         if args_cli.vd10_policy_probe_steps and not (
                 args_cli.vd10_from or args_cli.vd11_from or args_cli.vd12_from or args_cli.vd13_from
-                or args_cli.vd14_from or resume_path):
+                or args_cli.vd14_from or args_cli.vd15_from or args_cli.vd16_from
+                or args_cli.vd19_from or args_cli.vd20_from or args_cli.vd21_from or args_cli.vd22_from or resume_path):
             raise ValueError('VD10 policy probe requires an explicitly loaded checkpoint')
         # Compare actual transient with actor-driven traces. All contacts and
         # terminations remain active; no optimizer is called in either mode.
@@ -638,8 +808,16 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
                        'trace_schema_version': 2,
                        'action_mode': 'deterministic_actor' if policy is not None else 'zero_action',
                        'checkpoint': args_cli.vd10_from or args_cli.vd11_from or args_cli.vd12_from
-                                     or args_cli.vd13_from or args_cli.vd14_from or resume_path,
+                                     or args_cli.vd13_from or args_cli.vd14_from or args_cli.vd15_from
+                                     or args_cli.vd16_from or args_cli.vd19_from or args_cli.vd20_from
+                                     or args_cli.vd21_from or args_cli.vd22_from or resume_path,
                        'vd12_geometry_profile': getattr(env.unwrapped.cfg, 'vd12_geometry_profile', None),
+                       'vd15_gait_metrics': {name: value.detach().cpu().tolist()
+                                            for name, value in env.unwrapped.command_manager.get_term('ee_target').metrics.items()
+                                            if name.startswith('vd15_')},
+                       'vd16_balance_metrics': {name: value.detach().cpu().tolist()
+                                               for name, value in env.unwrapped.command_manager.get_term('ee_target').metrics.items()
+                                               if name.startswith('vd16_')},
                        'vd12_geometry_note': 'Conservative exclusion zones, not physical contact measurements.',
                        'frozen_ground_blend': args_cli.vd10_probe_ground_blend,
                        'nominal_reset_override': args_cli.vd10_probe_nominal_reset,

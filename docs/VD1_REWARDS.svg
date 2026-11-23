@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="860" viewBox="0 0 1440 860" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">VD1 训练奖励项与权重</title>
+  <desc id="description">VD1 完整策略检查点的 16 项非零任务奖励权重和 AMP 奖励混合方式。</desc>
+  <defs>
+    <linearGradient id="hero" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#13263f"/>
+      <stop offset="1" stop-color="#183953"/>
+    </linearGradient>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif; fill: #162b43; }
+      .hero-title { font-size: 45px; font-weight: 700; fill: #fff; }
+      .hero-label { font-size: 17px; font-weight: 700; fill: #a7ece3; }
+      .hero-aside { font-size: 18px; font-weight: 600; fill: #e6eff8; }
+      .section { font-size: 27px; font-weight: 700; }
+      .meta { font-size: 16px; fill: #4c617a; }
+      .card { fill: #fff; stroke: #d7e1eb; stroke-width: 1.2; }
+      .group { font-size: 19px; font-weight: 700; }
+      .item { font-size: 17px; fill: #314963; }
+      .value { font-family: "DejaVu Sans Mono", "Consolas", monospace; font-size: 18px; font-weight: 700; text-anchor: end; font-variant-numeric: tabular-nums; fill: #8a3946; }
+      .positive { fill: #126557; }
+      .rule { stroke: #e4eaf1; stroke-width: 1; }
+      .formula-label { font-size: 17px; font-weight: 700; fill: #126557; }
+      .formula { font-size: 21px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="860" fill="#f3f6fa"/>
+  <g aria-label="标题">
+    <rect x="44" y="32" width="1352" height="130" rx="18" fill="url(#hero)"/>
+    <rect x="76" y="58" width="27" height="4" rx="2" fill="#79d8ca"/>
+    <text x="115" y="66" class="hero-label">B2 + Z1</text>
+    <text x="74" y="124" class="hero-title">VD1 奖励项与权重</text>
+    <text x="1358" y="112" text-anchor="end" class="hero-aside">DUAL_CMD · model_19999</text>
+  </g>
+
+  <g aria-label="任务奖励与 AMP 混合方式">
+    <rect x="44" y="192" width="5" height="25" rx="2.5" fill="#278f86"/>
+    <text x="60" y="214" class="section">任务奖励权重</text>
+    <text x="1396" y="213" text-anchor="end" class="meta">16 项非零奖励 · 绿色为正奖励，红色为惩罚</text>
+    <rect x="44" y="233" width="1352" height="56" rx="11" fill="#dfeeea"/>
+    <text x="70" y="268" class="formula-label">AMP 与任务奖励混合</text>
+    <path d="M310 245v31" stroke="#a8c9c0"/>
+    <text x="338" y="268" class="formula">总奖励 = 0.8 × 任务奖励 + 0.2 × AMP 奖励</text>
+    <text x="1370" y="267" text-anchor="end" class="meta">AMP 奖励已含自身系数 0.2</text>
+  </g>
+
+  <g aria-label="VD1 奖励分类">
+    <g transform="translate(44 311)" aria-label="底盘指令跟踪">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">底盘指令跟踪</text>
+      <path d="M20 40h625 M332.5 49v44" class="rule"/>
+      <text x="20" y="69" class="item">平面线速度跟踪（X/Y）</text>
+      <text x="313" y="69" class="value positive" data-term="track_lin_vel_xy">+4.5</text>
+      <text x="352" y="69" class="item">偏航角速度跟踪</text>
+      <text x="645" y="69" class="value positive" data-term="track_ang_vel_z">+2.5</text>
+    </g>
+
+    <g transform="translate(731 311)" aria-label="焊枪末端跟踪与稳定">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">焊枪末端跟踪与稳定</text>
+      <path d="M20 40h625" class="rule"/>
+      <text x="20" y="63" class="item">TCP 位置跟踪</text>
+      <text x="645" y="63" class="value positive" data-term="end_effector_position_tracking_exp">+5.0</text>
+      <text x="20" y="89" class="item">末端姿态误差</text>
+      <text x="313" y="89" class="value" data-term="end_effector_orientation_error">−0.2</text>
+      <text x="352" y="89" class="item">末端相对机身运动不稳</text>
+      <text x="645" y="89" class="value" data-term="ee_stability">−0.2</text>
+    </g>
+
+    <g transform="translate(44 433)" aria-label="机身稳定">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">机身稳定</text>
+      <path d="M20 40h625 M332.5 49v44" class="rule"/>
+      <text x="20" y="69" class="item">机身竖直速度</text>
+      <text x="313" y="69" class="value" data-term="base_linear_velocity">−3.0</text>
+      <text x="352" y="69" class="item">机身滚转 / 俯仰角速度</text>
+      <text x="645" y="69" class="value" data-term="base_angular_velocity">−0.5</text>
+    </g>
+
+    <g transform="translate(731 433)" aria-label="步态">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">步态</text>
+      <path d="M20 40h625" class="rule"/>
+      <text x="20" y="69" class="item">足端滑动</text>
+      <text x="645" y="69" class="value" data-term="feet_slide">−1.0</text>
+    </g>
+
+    <g transform="translate(44 555)" aria-label="机械臂姿态">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">机械臂姿态</text>
+      <path d="M20 40h625" class="rule"/>
+      <text x="20" y="69" class="item">臂关节偏离默认姿态</text>
+      <text x="645" y="69" class="value" data-term="arm_deviation">−0.1</text>
+    </g>
+
+    <g transform="translate(731 555)" aria-label="动作平滑">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">动作平滑</text>
+      <path d="M20 40h625 M332.5 49v44" class="rule"/>
+      <text x="20" y="69" class="item">动作变化</text>
+      <text x="313" y="69" class="value" data-term="action_rate_l2">−0.01</text>
+      <text x="352" y="69" class="item">动作不平滑</text>
+      <text x="645" y="69" class="value" data-term="action_smoothness">−0.01</text>
+    </g>
+
+    <g transform="translate(44 677)" aria-label="关节与能耗">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">关节与能耗</text>
+      <path d="M20 40h625 M332.5 49v44" class="rule"/>
+      <text x="20" y="69" class="item">关节限位</text>
+      <text x="313" y="69" class="value" data-term="dof_pos_limits">−1.0</text>
+      <text x="352" y="69" class="item">关节加速度</text>
+      <text x="645" y="69" class="value" data-term="dof_acc_l2">−2.5e−7</text>
+      <text x="20" y="93" class="item">关节力矩</text>
+      <text x="313" y="93" class="value" data-term="dof_torques_l2">−1.25e−5</text>
+      <text x="352" y="93" class="item">关节功率</text>
+      <text x="645" y="93" class="value" data-term="joint_power">−2.5e−5</text>
+    </g>
+
+    <g transform="translate(731 677)" aria-label="接触">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">接触</text>
+      <path d="M20 40h625" class="rule"/>
+      <text x="20" y="69" class="item">焊枪非期望接触</text>
+      <text x="645" y="69" class="value" data-term="undesired_contacts">−1.0</text>
+    </g>
+  </g>
+
+  <text x="44" y="825" class="meta">奖励权重取自 VD1 训练检查点参数：test_ckpt/b2_z1_curve_amp/2026-11-01_14-38-42</text>
+</svg>

@@ -1,0 +1,72 @@
+{
+  "checkpoint": "model_5000.pt",
+  "checkpoint_sha256": "9f087690e4f2ddb158f840879aa458fe523828315393c8c47dfe05fdabb4cb62",
+  "joint_names": [
+    "FL_hip_joint",
+    "FR_hip_joint",
+    "RL_hip_joint",
+    "RR_hip_joint",
+    "FL_thigh_joint",
+    "FR_thigh_joint",
+    "RL_thigh_joint",
+    "RR_thigh_joint",
+    "joint1",
+    "FL_calf_joint",
+    "FR_calf_joint",
+    "RL_calf_joint",
+    "RR_calf_joint",
+    "joint2",
+    "joint3",
+    "joint4",
+    "joint5",
+    "joint6"
+  ],
+  "default_q": [
+    0.1,
+    -0.1,
+    0.1,
+    -0.1,
+    0.8,
+    0.8,
+    1.0,
+    1.0,
+    0.0,
+    -1.5,
+    -1.5,
+    -1.5,
+    -1.5,
+    0.66647356,
+    -1.25178768,
+    0.88531411,
+    0.0,
+    0.0
+  ],
+  "tcp_position": [
+    0.825,
+    0.0,
+    0.1
+  ],
+  "tcp_rotation": [
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "mask_clip_m": 0.07000000029802322,
+  "motion_enabled": false,
+  "live_entry_available": true,
+  "hardware_qualified": false,
+  "front_nominal_base_height_m": 0.55,
+  "front_base_height_quality": "nominal_model_assumption_not_field_calibrated"
+}

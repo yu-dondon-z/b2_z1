@@ -1,6 +1,51 @@
 # 训练脚本
 
-## 当前VD14姿态候选（最终5999）
+## VD22：三阶段训练
+
+- [train_vd22.sh](train_vd22.sh) 的第一个参数是 `gait`、`arm` 或 `track`；跨阶段显式指定前阶段检查点。
+- `arm-soft-descent` 是 [机械臂阶段的独立单项对照](../docs/VD22_ARM_SOFT_DESCENT_20261119.md)，默认加载已核对的原 `arm` 750 轮；与原阶段分别保存、分别续训。
+- [play_vd22.sh](play_vd22.sh)：模拟回放与 200 Hz 状态／接触记录；[课程、训练、恢复和验收](../docs/VD22_STAGED_CURRICULUM_20261118.md)。
+
+## VD21：前进与持续侧漂分开计分
+
+- [train_vd21.sh](train_vd21.sh)：默认从已核验的 VD20 1000 迁移；256 环境、10000 轮，完整续训只加载 VD21。
+- [训练、TensorBoard、中止续训与验收边界](../docs/VD21_SPLIT_VELOCITY_20261118.md)。
+
+## VD20：机身斜行与枪轴侧偏修正（已停，保留证据）
+
+- [train_vd20.sh](train_vd20.sh)：从 VD14 5999 迁移，256 环境、10000 轮；独立保存，恢复默认只匹配正式 `vd20_alignment_long`。
+- [修改、真实程序检查、TensorBoard与续训](../docs/VD20_ALIGNMENT_20261118.md)。旧 VD19 代码和策略不改，不将程序短检当作行为验收。
+
+## VD19：从 VD14 5999 温和改善净空/侧偏（当前训练候选）
+
+- [train_vd19.sh](train_vd19.sh)：默认固定 VD14 5999 迁移，256 环境、10000 轮，每 250 轮保存，不删检查点；`--resume` 自动移除迁移参数并完整续训。
+- [两项新增、训练/TensorBoard/恢复及验收边界](../docs/VD19_FROM_VD14_REFINEMENT_20261118.md)。不套用 VD15/16 整套奖励、不改默认角或部署 actor；正式长训尚未启动。
+
+## VD18 低速/枪尖任务信号修正（此前候选保留；本轮改选 VD14→VD19）
+
+- [train_vd18.sh](train_vd18.sh)：默认从头、256 环境、20000 轮；仅接受同版本完整恢复，不从 VD17 站立模型续接。
+- [修改、实际任务日志、训练/TensorBoard/恢复](../docs/VD18_DENSE_TRACKING_20261117.md)。只改两处任务奖励，不增加步态补丁，不自动更换 actor。
+
+## VD17 AMP-reference（7000 轮试跑未合格，保留对照）
+
+- [train_vd17.sh](train_vd17.sh)：默认从头、256环境、20000轮、每500轮保存；不默认迁移任何旧actor。
+- [对照证据、精简项、AMP日志、训练和完整恢复](../docs/VD17_AMP_REFERENCE_20261117.md)。旧版本不改名、不删除，不用管线检查模型作为正式训练起点。
+
+## VD16负载／步态平衡候选（当前末次6599）
+
+- [play_vd16.sh](play_vd16.sh)：`bash scripts/play_vd16.sh --viewer --real-time`，固定实际6599；名义／mixed均完成30秒。[MuJoCo双视觉入口与实测](../../rl_sar_b2_z1/docs/reports/vd16/VD16_PLAY_MUJOCO_20261117.md)：重复步改善，但净空偏低，连续视觉未通过。
+- [train_vd16.sh](train_vd16.sh)：默认从VD15正式7999迁移，固定256环境／10000轮，不从管线测试模型开始，不替换旧部署。
+- [修改、训练、TensorBoard与中断恢复](../docs/VD16_LOAD_BALANCE_TRAINING_20261116.md)。
+
+当前6599来自3600恢复后追加3000轮，不是原计划完整10000轮，不据此宣称收敛或自动续训。
+
+## VD15步态候选（8000轮完成，最终7999）
+
+- [play_vd15.sh](play_vd15.sh)：`bash scripts/play_vd15.sh --viewer --real-time`，固定7999；[实际结果与双视觉MuJoCo入口](../../rl_sar_b2_z1/docs/reports/vd15/VD15_PLAY_MUJOCO_20261116.md)。抬脚提高，冲击仍偏大，不等于验收。
+- [train_vd15.sh](train_vd15.sh)：从保留的VD14最终5999迁移，独立8000轮；补25mm摆脚净空和左右交换／长期不迈步软代价，不更换部署。
+- [完整训练、TensorBoard和中止恢复](../docs/VD15_SWING_RHYTHM_TRAINING_20261116.md)。
+
+## VD14姿态对照（最终5999）
 
 - [play_vd14.sh](play_vd14.sh)：`bash scripts/play_vd14.sh --viewer --real-time --duration 30`；固定VD14最终模型，真实视频及200Hz日志。
 - [train_vd14.sh](train_vd14.sh)：从保留的VD13最终6199开始，只加强水平姿态和前脚横向最小站距代价；独立实验，不改旧模型／增益／AMP。

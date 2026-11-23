@@ -36,6 +36,10 @@ from b2_z1.rsl_rl.utils import Normalizer
 from b2_z1.rsl_rl.utils.curriculum_state import capture_curriculum_state, legacy_curriculum_state, restore_curriculum_state
 from b2_z1.rsl_rl.utils.vd5_curriculum_state import capture_vd5_curriculum_state, restore_vd5_curriculum_state
 from b2_z1.rsl_rl.utils.checkpoint_retention import CheckpointRetention
+from b2_z1.rsl_rl.utils.amp_reward_metrics import METRIC_NAMES, reward_metrics
+from b2_z1.rsl_rl.utils.vd18_tracking_metrics import TOTAL_NAMES, tracking_log_values
+from b2_z1.rsl_rl.utils.vd19_tracking_metrics import NAMES as VD19_NAMES, log_values as vd19_log_values
+from b2_z1.rsl_rl.utils.vd20_alignment_metrics import NAMES as VD20_NAMES, log_values as vd20_log_values
 
 
 class AMP_OnPolicyRunner:
@@ -265,6 +269,17 @@ class AMP_OnPolicyRunner:
         tot_iter = start_iter + num_learning_iterations
         for it in range(start_iter, tot_iter):
             start = time.time()
+            amp_reward_accounting = torch.zeros(len(METRIC_NAMES), device=self.device)
+            task_tracking_totals = torch.zeros(len(TOTAL_NAMES), device=self.device)
+            track_vd18 = self.cfg.get("experiment_name") == "b2_z1_vd18_dense_tracking_amp"
+            track_vd19 = self.cfg.get("experiment_name") == "b2_z1_vd19_clearance_heading_amp"
+            if track_vd19:
+                vd19_totals = torch.zeros(2 * len(VD19_NAMES), device=self.device)
+            track_vd20 = self.cfg.get("experiment_name") in {
+                "b2_z1_vd20_alignment_amp", "b2_z1_vd21_split_velocity_amp", "b2_z1_vd22_staged_amp",
+            }
+            if track_vd20:
+                vd20_totals = torch.zeros(2 * len(VD20_NAMES), device=self.device)
             # Rollout
             with torch.inference_mode():
                 for _ in range(self.num_steps_per_env):
@@ -272,6 +287,13 @@ class AMP_OnPolicyRunner:
                     actions = self.alg.act(obs, privileged_obs, amp_obs)
                     # Step the environment
                     obs, rewards, dones, infos = self.env.step(actions.to(self.env.device))
+                    if track_vd18:
+                        # Produced by the TCP reward before autoreset, not a post-reset snapshot.
+                        task_tracking_totals += self.env.unwrapped._vd18_tracking_sample.to(self.device)
+                    if track_vd19:
+                        vd19_totals += self.env.unwrapped._vd19_tracking_sample.to(self.device)
+                    if track_vd20:
+                        vd20_totals += self.env.unwrapped._vd20_alignment_sample.to(self.device)
                     # Move to device
                     obs, rewards, dones = (obs.to(self.device), rewards.to(self.device), dones.to(self.device))
 
@@ -294,7 +316,11 @@ class AMP_OnPolicyRunner:
                     else:
                         privileged_obs = obs
 
-                    rewards = self.alg.discriminator.predict_amp_reward(amp_obs, next_amp_obs_with_term, rewards, normalizer=self.alg.amp_normalizer)[0]
+                    task_rewards = rewards
+                    rewards, amp_scores = self.alg.discriminator.predict_amp_reward(
+                        amp_obs, next_amp_obs_with_term, task_rewards, normalizer=self.alg.amp_normalizer)
+                    amp_reward_accounting += reward_metrics(
+                        self.alg.discriminator, task_rewards, rewards, amp_scores)
                     amp_obs = torch.clone(next_amp_obs)
 
                     # process the step
@@ -409,6 +435,17 @@ class AMP_OnPolicyRunner:
         self.writer.add_scalar("Loss/learning_rate", self.alg.learning_rate, locs["it"])
 
         # -- Policy
+        for name, value in zip(METRIC_NAMES, locs["amp_reward_accounting"] / self.num_steps_per_env):
+            self.writer.add_scalar(f"AMPReward/{name}_per_step", value.item(), locs["it"])
+        if locs["track_vd18"]:
+            for name, value in tracking_log_values(locs["task_tracking_totals"]).items():
+                self.writer.add_scalar(f"TaskTracking/{name}", value.item(), locs["it"])
+        if locs["track_vd19"]:
+            for name, value in vd19_log_values(locs["vd19_totals"]).items():
+                self.writer.add_scalar(f"VD19Tracking/{name}", value.item(), locs["it"])
+        if locs["track_vd20"]:
+            for name, value in vd20_log_values(locs["vd20_totals"]).items():
+                self.writer.add_scalar(f"VD20Alignment/{name}", value.item(), locs["it"])
         self.writer.add_scalar("Policy/mean_noise_std", mean_std.item(), locs["it"])
 
         # -- Performance
@@ -497,23 +534,81 @@ class AMP_OnPolicyRunner:
         }
         experiment_name = self.cfg.get("experiment_name")
         saved_dict["training_experiment_name"] = experiment_name
+        if experiment_name == "b2_z1_vd22_staged_amp":
+            from b2_z1.assets.vd22_contract import validate_environment
+
+            cfg = self.env.unwrapped.cfg
+            validate_environment(cfg)
+            saved_dict.update(vd5_curriculum_state=capture_vd5_curriculum_state(self.env),
+                              vd22_source_checkpoint=deepcopy(self.vd22_source_checkpoint),
+                              **{name: deepcopy(getattr(cfg, name)) for name in (
+                                  "vd22_stage_profile", "vd22_speed_profile", "vd21_speed_profile",
+                                  "vd20_alignment_profile", "vd14_posture_profile", "vd13_mount_profile",
+                                  "vd12_geometry_profile")})
+        if experiment_name in {"b2_z1_vd20_alignment_amp", "b2_z1_vd21_split_velocity_amp"}:
+            if experiment_name == "b2_z1_vd21_split_velocity_amp":
+                from b2_z1.assets.vd21_contract import validate_environment_profile
+                saved_dict.update(
+                    vd21_speed_profile=deepcopy(self.env.unwrapped.cfg.vd21_speed_profile),
+                    vd21_parent_checkpoint=deepcopy(self.vd21_parent_checkpoint),
+                )
+            else:
+                from b2_z1.assets.vd20_contract import validate_environment_profile
+            validate_environment_profile(self.env.unwrapped.cfg)
+            saved_dict.update(
+                vd5_curriculum_state=capture_vd5_curriculum_state(self.env),
+                vd20_alignment_profile=deepcopy(self.env.unwrapped.cfg.vd20_alignment_profile),
+                vd14_posture_profile=deepcopy(self.env.unwrapped.cfg.vd14_posture_profile),
+                vd13_mount_profile=deepcopy(self.env.unwrapped.cfg.vd13_mount_profile),
+                vd12_geometry_profile=deepcopy(self.env.unwrapped.cfg.vd12_geometry_profile),
+                vd20_parent_checkpoint=deepcopy(getattr(self, "vd20_parent_checkpoint", None)))
+        if experiment_name == "b2_z1_vd19_clearance_heading_amp":
+            from b2_z1.assets.vd19_contract import validate_environment_profile
+            validate_environment_profile(self.env.unwrapped.cfg)
+            saved_dict.update(
+                vd5_curriculum_state=capture_vd5_curriculum_state(self.env),
+                vd19_refinement_profile=deepcopy(self.env.unwrapped.cfg.vd19_refinement_profile),
+                vd14_posture_profile=deepcopy(self.env.unwrapped.cfg.vd14_posture_profile),
+                vd13_mount_profile=deepcopy(self.env.unwrapped.cfg.vd13_mount_profile),
+                vd12_geometry_profile=deepcopy(self.env.unwrapped.cfg.vd12_geometry_profile),
+                vd19_parent_checkpoint=deepcopy(getattr(self, "vd19_parent_checkpoint", None)))
+        if experiment_name == "b2_z1_vd18_dense_tracking_amp":
+            from b2_z1.assets.vd18_contract import validate_environment_profile
+            validate_environment_profile(self.env.unwrapped.cfg)
+            saved_dict.update(
+                vd5_curriculum_state=capture_vd5_curriculum_state(self.env),
+                vd18_tracking_profile=deepcopy(self.env.unwrapped.cfg.vd18_tracking_profile),
+                vd13_mount_profile=deepcopy(self.env.unwrapped.cfg.vd13_mount_profile),
+                vd12_geometry_profile=deepcopy(self.env.unwrapped.cfg.vd12_geometry_profile))
+        if experiment_name == "b2_z1_vd17_amp_reference":
+            from b2_z1.assets.vd17_contract import validate_environment_profile
+            validate_environment_profile(self.env.unwrapped.cfg)
+            saved_dict.update(
+                vd5_curriculum_state=capture_vd5_curriculum_state(self.env),
+                vd17_reference_profile=deepcopy(self.env.unwrapped.cfg.vd17_reference_profile),
+                vd13_mount_profile=deepcopy(self.env.unwrapped.cfg.vd13_mount_profile),
+                vd12_geometry_profile=deepcopy(self.env.unwrapped.cfg.vd12_geometry_profile))
         if experiment_name == "b2_z1_vd2_curve_amp":
             saved_dict["vd2_curriculum_state"] = capture_curriculum_state(self.env)
         elif experiment_name == "b2_z1_vd3_curve_amp":
             saved_dict["vd3_curriculum_state"] = capture_curriculum_state(self.env)
         elif experiment_name == "b2_z1_vd4_front_calibrated_amp":
             saved_dict["vd4_curriculum_state"] = capture_curriculum_state(self.env)
-        elif experiment_name in {"b2_z1_vd5_world_seam_amp", "b2_z1_vd5_startup_amp", "b2_z1_vd6_smooth_amp", "b2_z1_vd7_tcp_amp", "b2_z1_vd8_roll_landing_amp", "b2_z1_vd9_physics_rate_amp", "b2_z1_vd10_hollow_gun_amp", "b2_z1_vd11_motion_quality_amp", "b2_z1_vd12_geometry_guard_amp", "b2_z1_vd13_mount75_amp", "b2_z1_vd14_posture_amp"}:
+        elif experiment_name in {"b2_z1_vd5_world_seam_amp", "b2_z1_vd5_startup_amp", "b2_z1_vd6_smooth_amp", "b2_z1_vd7_tcp_amp", "b2_z1_vd8_roll_landing_amp", "b2_z1_vd9_physics_rate_amp", "b2_z1_vd10_hollow_gun_amp", "b2_z1_vd11_motion_quality_amp", "b2_z1_vd12_geometry_guard_amp", "b2_z1_vd13_mount75_amp", "b2_z1_vd14_posture_amp", "b2_z1_vd15_swing_rhythm_amp", "b2_z1_vd16_load_balance_amp"}:
             saved_dict["vd5_curriculum_state"] = capture_vd5_curriculum_state(self.env)
-        if experiment_name in {"b2_z1_vd12_geometry_guard_amp", "b2_z1_vd13_mount75_amp", "b2_z1_vd14_posture_amp"}:
+        if experiment_name in {"b2_z1_vd12_geometry_guard_amp", "b2_z1_vd13_mount75_amp", "b2_z1_vd14_posture_amp", "b2_z1_vd15_swing_rhythm_amp", "b2_z1_vd16_load_balance_amp"}:
             geometry_profile = getattr(self.env.unwrapped.cfg, "vd12_geometry_profile", None)
             if not isinstance(geometry_profile, dict) or not geometry_profile or "version" not in geometry_profile:
                 raise ValueError("VD12 checkpoints require a declared geometry profile")
             saved_dict["vd12_geometry_profile"] = deepcopy(geometry_profile)
-        if experiment_name in {'b2_z1_vd13_mount75_amp', 'b2_z1_vd14_posture_amp'}:
+        if experiment_name in {'b2_z1_vd13_mount75_amp', 'b2_z1_vd14_posture_amp', 'b2_z1_vd15_swing_rhythm_amp', 'b2_z1_vd16_load_balance_amp'}:
             saved_dict['vd13_mount_profile'] = deepcopy(self.env.unwrapped.cfg.vd13_mount_profile)
-        if experiment_name == 'b2_z1_vd14_posture_amp':
+        if experiment_name in {'b2_z1_vd14_posture_amp', 'b2_z1_vd15_swing_rhythm_amp', 'b2_z1_vd16_load_balance_amp'}:
             saved_dict['vd14_posture_profile'] = deepcopy(self.env.unwrapped.cfg.vd14_posture_profile)
+        if experiment_name in {'b2_z1_vd15_swing_rhythm_amp', 'b2_z1_vd16_load_balance_amp'}:
+            saved_dict['vd15_gait_profile'] = deepcopy(self.env.unwrapped.cfg.vd15_gait_profile)
+        if experiment_name == 'b2_z1_vd16_load_balance_amp':
+            saved_dict['vd16_balance_profile'] = deepcopy(self.env.unwrapped.cfg.vd16_balance_profile)
         # -- Save RND model if used
         if self.alg.rnd:
             saved_dict["rnd_state_dict"] = self.alg.rnd.state_dict()
@@ -546,8 +641,125 @@ class AMP_OnPolicyRunner:
              legacy_curriculum=None, migrate_vd5_startup: bool = False, migrate_vd6: bool = False,
              migrate_vd7: bool = False, migrate_vd8: bool = False, migrate_vd9: bool = False,
              migrate_vd11: bool = False, migrate_vd12: bool = False, migrate_vd13: bool = False,
-             migrate_vd14: bool = False):
+             migrate_vd14: bool = False, migrate_vd15: bool = False, migrate_vd16: bool = False,
+             migrate_vd19: bool = False, migrate_vd20: bool = False, migrate_vd21: bool = False,
+             migrate_vd22: bool = False):
         loaded_dict = torch.load(path, map_location=self.device, weights_only=False)
+        is_vd22 = self.cfg.get("experiment_name") == "b2_z1_vd22_staged_amp"
+        if migrate_vd22 and not is_vd22:
+            raise ValueError("VD22 transfer must target VD22")
+        if is_vd22:
+            from hashlib import sha256
+            from pathlib import Path
+
+            from b2_z1.assets.vd22_contract import validate_checkpoint
+
+            if any((legacy_curriculum is not None, migrate_vd5_startup, migrate_vd6, migrate_vd7,
+                    migrate_vd8, migrate_vd9, migrate_vd11, migrate_vd12, migrate_vd13,
+                    migrate_vd14, migrate_vd15, migrate_vd16, migrate_vd19, migrate_vd20, migrate_vd21)):
+                raise ValueError("VD22 cannot use historical migration flags")
+            digest = sha256(Path(path).read_bytes()).hexdigest() if migrate_vd22 else None
+            validate_checkpoint(loaded_dict, self.env.unwrapped.cfg, transfer=migrate_vd22,
+                                load_optimizer=load_optimizer, restore_curriculum=restore_curriculum, digest=digest)
+            if migrate_vd22:
+                self.vd22_source_checkpoint = dict(path=str(Path(path).resolve()), sha256=digest,
+                                                   experiment=loaded_dict["training_experiment_name"],
+                                                   stage=loaded_dict.get("vd22_stage_profile", {}).get("stage"),
+                                                   iteration=loaded_dict["iter"])
+            else:
+                restore_vd5_curriculum_state(self.env, loaded_dict["vd5_curriculum_state"])
+                self.vd22_source_checkpoint = loaded_dict["vd22_source_checkpoint"]
+            restore_curriculum = False
+        is_vd21 = self.cfg.get("experiment_name") == "b2_z1_vd21_split_velocity_amp"
+        if migrate_vd21 and not is_vd21:
+            raise ValueError("VD21 migration must target VD21")
+        if is_vd21:
+            import hashlib
+            from pathlib import Path
+
+            from b2_z1.assets.vd21_contract import validate_checkpoint
+
+            if any((legacy_curriculum is not None, migrate_vd5_startup, migrate_vd6, migrate_vd7,
+                    migrate_vd8, migrate_vd9, migrate_vd11, migrate_vd12, migrate_vd13,
+                    migrate_vd14, migrate_vd15, migrate_vd16, migrate_vd19, migrate_vd20)):
+                raise ValueError("VD21 cannot use historical migration flags")
+            digest = hashlib.sha256(Path(path).read_bytes()).hexdigest() if migrate_vd21 else None
+            validate_checkpoint(loaded_dict, self.env.unwrapped.cfg, migration=migrate_vd21,
+                                load_optimizer=load_optimizer, restore_curriculum=restore_curriculum,
+                                source_sha256=digest)
+            restore_vd5_curriculum_state(self.env, loaded_dict["vd5_curriculum_state"])
+            restore_curriculum = False
+            if migrate_vd21:
+                self.vd21_parent_checkpoint = dict(path=str(Path(path).resolve()), sha256=digest,
+                    experiment=loaded_dict["training_experiment_name"], iteration=loaded_dict["iter"])
+                self.vd20_parent_checkpoint = loaded_dict.get("vd20_parent_checkpoint")
+            else:
+                self.vd21_parent_checkpoint = loaded_dict["vd21_parent_checkpoint"]
+                self.vd20_parent_checkpoint = loaded_dict.get("vd20_parent_checkpoint")
+        is_vd20 = self.cfg.get("experiment_name") == "b2_z1_vd20_alignment_amp"
+        if migrate_vd20 and not is_vd20:
+            raise ValueError("VD20 migration must target VD20")
+        if is_vd20:
+            from b2_z1.assets.vd20_contract import validate_checkpoint
+            if any((legacy_curriculum is not None, migrate_vd5_startup, migrate_vd6, migrate_vd7,
+                    migrate_vd8, migrate_vd9, migrate_vd11, migrate_vd12, migrate_vd13,
+                    migrate_vd14, migrate_vd15, migrate_vd16, migrate_vd19)):
+                raise ValueError("VD20 cannot use historical migration flags")
+            validate_checkpoint(loaded_dict, self.env.unwrapped.cfg, migration=migrate_vd20,
+                                load_optimizer=load_optimizer, restore_curriculum=restore_curriculum)
+            restore_vd5_curriculum_state(self.env, loaded_dict["vd5_curriculum_state"])
+            restore_curriculum = False
+            if migrate_vd20:
+                import hashlib
+                from pathlib import Path
+                self.vd20_parent_checkpoint = dict(path=str(Path(path).resolve()),
+                    sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest(),
+                    experiment=loaded_dict["training_experiment_name"], iteration=loaded_dict["iter"])
+            else:
+                self.vd20_parent_checkpoint = loaded_dict.get("vd20_parent_checkpoint")
+        is_vd19 = self.cfg.get("experiment_name") == "b2_z1_vd19_clearance_heading_amp"
+        if migrate_vd19 and not is_vd19:
+            raise ValueError("VD19 migration must target VD19")
+        if is_vd19:
+            from b2_z1.assets.vd19_contract import validate_checkpoint
+            if any((legacy_curriculum is not None, migrate_vd5_startup, migrate_vd6, migrate_vd7,
+                    migrate_vd8, migrate_vd9, migrate_vd11, migrate_vd12, migrate_vd13,
+                    migrate_vd14, migrate_vd15, migrate_vd16)):
+                raise ValueError("VD19 cannot use historical migration flags")
+            validate_checkpoint(loaded_dict, self.env.unwrapped.cfg, migration=migrate_vd19,
+                                load_optimizer=load_optimizer, restore_curriculum=restore_curriculum)
+            restore_vd5_curriculum_state(self.env, loaded_dict["vd5_curriculum_state"])
+            restore_curriculum = False
+            if migrate_vd19:
+                import hashlib
+                from pathlib import Path
+                self.vd19_parent_checkpoint = dict(path=str(Path(path).resolve()),
+                    sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest(),
+                    experiment=loaded_dict["training_experiment_name"], iteration=loaded_dict["iter"])
+            else:
+                self.vd19_parent_checkpoint = loaded_dict.get("vd19_parent_checkpoint")
+        if self.cfg.get("experiment_name") == "b2_z1_vd18_dense_tracking_amp":
+            from b2_z1.assets.vd18_contract import validate_checkpoint
+            if any((legacy_curriculum is not None, migrate_vd5_startup, migrate_vd6, migrate_vd7,
+                    migrate_vd8, migrate_vd9, migrate_vd11, migrate_vd12, migrate_vd13,
+                    migrate_vd14, migrate_vd15, migrate_vd16)):
+                raise ValueError("VD18 cannot use historical migration modes")
+            validate_checkpoint(loaded_dict, self.env.unwrapped.cfg,
+                                load_optimizer=load_optimizer, restore_curriculum=restore_curriculum)
+            restore_vd5_curriculum_state(self.env, loaded_dict["vd5_curriculum_state"])
+            restore_curriculum = False
+        if self.cfg.get("experiment_name") == "b2_z1_vd17_amp_reference":
+            from b2_z1.assets.vd17_contract import validate_checkpoint
+            if any((legacy_curriculum is not None, migrate_vd5_startup, migrate_vd6, migrate_vd7,
+                    migrate_vd8, migrate_vd9, migrate_vd11, migrate_vd12, migrate_vd13,
+                    migrate_vd14, migrate_vd15, migrate_vd16)):
+                raise ValueError("VD17 cannot use historical migration modes")
+            validate_checkpoint(loaded_dict, self.env.unwrapped.cfg, source_path=path,
+                                load_optimizer=load_optimizer, restore_curriculum=restore_curriculum)
+            if restore_curriculum:
+                restore_vd5_curriculum_state(self.env, loaded_dict["vd5_curriculum_state"])
+                # State already restored using the unchanged heavy-gun workflow.
+                restore_curriculum = False
         is_vd6 = self.cfg.get('experiment_name') == 'b2_z1_vd6_smooth_amp'
         is_vd7 = self.cfg.get('experiment_name') == 'b2_z1_vd7_tcp_amp'
         is_vd8 = self.cfg.get('experiment_name') == 'b2_z1_vd8_roll_landing_amp'
@@ -556,6 +768,38 @@ class AMP_OnPolicyRunner:
         is_vd12 = self.cfg.get('experiment_name') == 'b2_z1_vd12_geometry_guard_amp'
         is_vd13 = self.cfg.get('experiment_name') == 'b2_z1_vd13_mount75_amp'
         is_vd14 = self.cfg.get('experiment_name') == 'b2_z1_vd14_posture_amp'
+        is_vd15 = self.cfg.get('experiment_name') == 'b2_z1_vd15_swing_rhythm_amp'
+        is_vd16 = self.cfg.get('experiment_name') == 'b2_z1_vd16_load_balance_amp'
+        if migrate_vd16 and not is_vd16:
+            raise ValueError('VD16 migration must target VD16')
+        if is_vd16:
+            if legacy_curriculum is not None or any((migrate_vd15, migrate_vd14, migrate_vd13,
+                    migrate_vd12, migrate_vd11, migrate_vd9, migrate_vd8, migrate_vd7,
+                    migrate_vd6, migrate_vd5_startup)):
+                raise ValueError('VD16 cannot use legacy migration modes')
+            from b2_z1.assets.vd16_contract import validate_checkpoint
+            validate_checkpoint(loaded_dict, self.env.unwrapped.cfg.vd16_balance_profile,
+                                self.env.unwrapped.cfg.vd15_gait_profile,
+                                self.env.unwrapped.cfg.vd14_posture_profile,
+                                self.env.unwrapped.cfg.vd13_mount_profile,
+                                self.env.unwrapped.cfg.vd12_geometry_profile,
+                                migration=migrate_vd16, load_optimizer=load_optimizer,
+                                restore_curriculum=restore_curriculum)
+        if migrate_vd15 and (not is_vd15 or legacy_curriculum is not None or any((
+                migrate_vd14, migrate_vd13, migrate_vd12, migrate_vd11, migrate_vd9,
+                migrate_vd8, migrate_vd7, migrate_vd6, migrate_vd5_startup))):
+            raise ValueError('VD15 migration must be exclusive and target VD15')
+        if is_vd15:
+            if legacy_curriculum is not None or any((migrate_vd14, migrate_vd13, migrate_vd12,
+                    migrate_vd11, migrate_vd9, migrate_vd8, migrate_vd7, migrate_vd6, migrate_vd5_startup)):
+                raise ValueError('VD15 cannot use legacy migration modes')
+            from b2_z1.assets.vd15_contract import validate_checkpoint
+            validate_checkpoint(loaded_dict, self.env.unwrapped.cfg.vd15_gait_profile,
+                                self.env.unwrapped.cfg.vd14_posture_profile,
+                                self.env.unwrapped.cfg.vd13_mount_profile,
+                                self.env.unwrapped.cfg.vd12_geometry_profile,
+                                migration=migrate_vd15, load_optimizer=load_optimizer,
+                                restore_curriculum=restore_curriculum)
         if migrate_vd14 and (not is_vd14 or legacy_curriculum is not None or any((
                 migrate_vd13, migrate_vd12, migrate_vd11, migrate_vd9, migrate_vd8,
                 migrate_vd7, migrate_vd6, migrate_vd5_startup))):
@@ -634,7 +878,7 @@ class AMP_OnPolicyRunner:
             is_vd4 = self.cfg.get("experiment_name") == "b2_z1_vd4_front_calibrated_amp"
             is_startup = self.cfg.get("experiment_name") == "b2_z1_vd5_startup_amp"
             is_vd10 = self.cfg.get("experiment_name") == "b2_z1_vd10_hollow_gun_amp"
-            is_vd5 = self.cfg.get("experiment_name") in {"b2_z1_vd5_world_seam_amp", "b2_z1_vd5_startup_amp", "b2_z1_vd6_smooth_amp", "b2_z1_vd7_tcp_amp", "b2_z1_vd8_roll_landing_amp", "b2_z1_vd9_physics_rate_amp", "b2_z1_vd10_hollow_gun_amp", "b2_z1_vd11_motion_quality_amp", "b2_z1_vd12_geometry_guard_amp", "b2_z1_vd13_mount75_amp", "b2_z1_vd14_posture_amp"}
+            is_vd5 = self.cfg.get("experiment_name") in {"b2_z1_vd5_world_seam_amp", "b2_z1_vd5_startup_amp", "b2_z1_vd6_smooth_amp", "b2_z1_vd7_tcp_amp", "b2_z1_vd8_roll_landing_amp", "b2_z1_vd9_physics_rate_amp", "b2_z1_vd10_hollow_gun_amp", "b2_z1_vd11_motion_quality_amp", "b2_z1_vd12_geometry_guard_amp", "b2_z1_vd13_mount75_amp", "b2_z1_vd14_posture_amp", "b2_z1_vd15_swing_rhythm_amp", "b2_z1_vd16_load_balance_amp"}
             version = "VD5" if is_vd5 else "VD4" if is_vd4 else "VD3" if is_vd3 else "VD2"
             experiment = ("b2_z1_vd5_startup_amp" if is_startup and not migrate_vd5_startup else
                           "b2_z1_vd5_world_seam_amp" if is_vd5 else
@@ -660,6 +904,12 @@ class AMP_OnPolicyRunner:
             if is_vd14:
                 experiment = 'b2_z1_vd13_mount75_amp' if migrate_vd14 else 'b2_z1_vd14_posture_amp'
                 version = 'VD14'
+            if is_vd15:
+                experiment = 'b2_z1_vd14_posture_amp' if migrate_vd15 else 'b2_z1_vd15_swing_rhythm_amp'
+                version = 'VD15'
+            if is_vd16:
+                experiment = 'b2_z1_vd15_swing_rhythm_amp' if migrate_vd16 else 'b2_z1_vd16_load_balance_amp'
+                version = 'VD16'
             if is_vd3 or is_vd4 or is_vd5:
                 if loaded_dict.get("training_experiment_name") != experiment:
                     raise ValueError(f"{version} resume requires a {version} checkpoint; use a warm-start for another version")
@@ -720,7 +970,9 @@ class AMP_OnPolicyRunner:
                 self.alg.rnd_optimizer.load_state_dict(loaded_dict["rnd_optimizer_state_dict"])
         # -- load current learning iteration
         if resumed_training:
-            self.current_learning_iteration = 0 if (migrate_vd12 or migrate_vd13 or migrate_vd14) else loaded_dict["iter"]
+            self.current_learning_iteration = 0 if (migrate_vd12 or migrate_vd13 or migrate_vd14
+                or migrate_vd15 or migrate_vd16 or migrate_vd19 or migrate_vd20 or migrate_vd21
+                or migrate_vd22) else loaded_dict["iter"]
         return loaded_dict["infos"]
 
     def get_inference_policy(self, device=None):

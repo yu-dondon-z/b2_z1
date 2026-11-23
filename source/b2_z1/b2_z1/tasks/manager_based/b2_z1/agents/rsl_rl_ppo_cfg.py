@@ -177,3 +177,65 @@ class VD14PPORunnerCfg(VD13PPORunnerCfg):
     """Only the task's posture rewards change; keep PPO/AMP hyperparameters."""
     experiment_name = "b2_z1_vd14_posture_amp"
     max_iterations = 6000
+
+
+@configclass
+class VD15PPORunnerCfg(VD14PPORunnerCfg):
+    """Fixed gait objective, independent logs, unchanged PPO/AMP parameters."""
+    experiment_name = "b2_z1_vd15_swing_rhythm_amp"
+    max_iterations = 8000
+
+
+@configclass
+class VD16PPORunnerCfg(VD15PPORunnerCfg):
+    """Fixed load/gait-balance objective; retain PPO/AMP hyperparameters."""
+    experiment_name = "b2_z1_vd16_load_balance_amp"
+    max_iterations = 10000
+
+
+@configclass
+class VD17PPORunnerCfg(PPORunnerCfg):
+    """Return to dual_cmd PPO/AMP, not the conservative VD11--16 optimizer."""
+    experiment_name = "b2_z1_vd17_amp_reference"
+    max_iterations = 20000
+    save_interval = 500
+    keep_last_checkpoints = 0
+    # 200k pairs is the only memory-budget change (upstream: 2M pairs).
+    # Identical 19 motions, sampling distribution, dimensions and 20ms interval.
+    algorithm = PPORunnerCfg().algorithm.replace(
+        learning_rate=1.e-3, schedule="adaptive", entropy_coef=.01, symmetry_cfg=None)
+
+
+@configclass
+class VD18PPORunnerCfg(VD17PPORunnerCfg):
+    """Same PPO/AMP as VD17; only the environment task signals differ."""
+    experiment_name = "b2_z1_vd18_dense_tracking_amp"
+
+
+@configclass
+class VD19PPORunnerCfg(VD14PPORunnerCfg):
+    """Conservative VD14 fine tuning, not VD17/18's fresh-training optimizer."""
+    experiment_name = "b2_z1_vd19_clearance_heading_amp"
+    max_iterations = 10000
+    save_interval = 250
+    keep_last_checkpoints = 0
+
+
+@configclass
+class VD20PPORunnerCfg(VD14PPORunnerCfg):
+    """Alignment-only refinement; do not silently retune PPO or AMP."""
+    experiment_name = "b2_z1_vd20_alignment_amp"
+    max_iterations = 10000
+    save_interval = 250
+    keep_last_checkpoints = 0
+
+
+@configclass
+class VD21PPORunnerCfg(VD20PPORunnerCfg):
+    """Same optimizer, AMP, and sampling as VD20."""
+    experiment_name = "b2_z1_vd21_split_velocity_amp"
+
+
+@configclass
+class VD22PPORunnerCfg(VD21PPORunnerCfg):
+    experiment_name = "b2_z1_vd22_staged_amp"

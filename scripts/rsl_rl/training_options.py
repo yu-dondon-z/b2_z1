@@ -16,6 +16,14 @@ CURRICULUM_EXPERIMENTS = {
     "b2_z1_vd12_geometry_guard_amp",
     "b2_z1_vd13_mount75_amp",
     "b2_z1_vd14_posture_amp",
+    "b2_z1_vd15_swing_rhythm_amp",
+    "b2_z1_vd16_load_balance_amp",
+    "b2_z1_vd17_amp_reference",
+    "b2_z1_vd18_dense_tracking_amp",
+    "b2_z1_vd19_clearance_heading_amp",
+    "b2_z1_vd20_alignment_amp",
+    "b2_z1_vd21_split_velocity_amp",
+    "b2_z1_vd22_staged_amp",
 }
 
 
@@ -23,9 +31,104 @@ def load_training_checkpoint(runner, env, experiment_name, resume_path=None,
                              warm_start=None, legacy_curriculum=None, startup_from=None,
                              vd6_from=None, vd7_from=None, vd8_from=None, vd9_from=None,
                              vd9_warm_start=None, vd10_from=None, vd11_from=None, vd12_from=None, vd13_from=None,
-                             vd14_from=None):
+                             vd14_from=None, vd15_from=None, vd16_from=None, vd17_from=None,
+                             vd19_from=None, vd20_from=None, vd21_from=None, vd22_from=None):
+    old_modes = (warm_start, startup_from, vd6_from, vd7_from, vd8_from, vd9_from,
+                 vd9_warm_start, vd10_from, vd11_from, vd12_from, vd13_from, vd14_from,
+                 vd15_from, vd16_from, legacy_curriculum)
+    if vd22_from is not None and experiment_name != "b2_z1_vd22_staged_amp":
+        raise ValueError("--vd22-from requires the VD22 experiment")
+    if experiment_name == "b2_z1_vd22_staged_amp":
+        if (any(value is not None for value in (*old_modes, vd17_from, vd19_from, vd20_from, vd21_from))
+                or bool(resume_path) == bool(vd22_from) or vd22_from == ""):
+            raise ValueError("VD22 requires exactly one of stage transfer or same-stage resume")
+        if resume_path:
+            runner.load(resume_path, load_optimizer=True, restore_curriculum=True)
+        else:
+            runner.load(vd22_from, load_optimizer=False, restore_curriculum=False, migrate_vd22=True)
+        env.reset()
+        return
+    if vd21_from is not None and experiment_name != "b2_z1_vd21_split_velocity_amp":
+        raise ValueError("--vd21-from requires the VD21 experiment")
+    if experiment_name == "b2_z1_vd21_split_velocity_amp":
+        if (any(value is not None for value in (*old_modes, vd17_from, vd19_from, vd20_from))
+                or bool(resume_path) == bool(vd21_from) or vd21_from == ""):
+            raise ValueError("VD21 requires exactly one of reviewed VD20 transfer or same-version full resume")
+        if resume_path:
+            runner.load(resume_path, load_optimizer=True, restore_curriculum=True)
+        else:
+            runner.load(vd21_from, load_optimizer=False, restore_curriculum=True, migrate_vd21=True)
+        env.reset()
+        return
+    if vd20_from is not None and experiment_name != "b2_z1_vd20_alignment_amp":
+        raise ValueError("--vd20-from requires the VD20 experiment")
+    if experiment_name == "b2_z1_vd20_alignment_amp":
+        if (any(value is not None for value in (*old_modes, vd17_from, vd19_from))
+                or (resume_path and vd20_from is not None)):
+            raise ValueError("VD20 accepts only VD14 transfer or same-version full resume")
+        if resume_path:
+            runner.load(resume_path, load_optimizer=True, restore_curriculum=True)
+            env.reset()
+        elif vd20_from:
+            runner.load(vd20_from, load_optimizer=False, restore_curriculum=True, migrate_vd20=True)
+            runner.current_learning_iteration = 0
+            env.reset()
+        return
+    if vd19_from is not None and experiment_name != "b2_z1_vd19_clearance_heading_amp":
+        raise ValueError("--vd19-from requires the VD19 experiment")
+    if experiment_name == "b2_z1_vd19_clearance_heading_amp":
+        if (any(value is not None for value in (*old_modes, vd17_from))
+                or (resume_path and vd19_from is not None)):
+            raise ValueError("VD19 accepts only VD14 transfer or same-version full resume")
+        if resume_path:
+            runner.load(resume_path, load_optimizer=True, restore_curriculum=True)
+            env.reset()
+        elif vd19_from:
+            runner.load(vd19_from, load_optimizer=False, restore_curriculum=True, migrate_vd19=True)
+            runner.current_learning_iteration = 0
+            env.reset()
+        return
+    if experiment_name == "b2_z1_vd18_dense_tracking_amp":
+        if any(value is not None for value in (*old_modes, vd17_from)):
+            raise ValueError("VD18 accepts only fresh training or same-version full resume")
+        if resume_path:
+            runner.load(resume_path, load_optimizer=True, restore_curriculum=True)
+            env.reset()
+        return
+    if vd17_from is not None and (experiment_name != "b2_z1_vd17_amp_reference"
+                                  or resume_path or any(v is not None for v in old_modes)):
+        raise ValueError("VD17 reference source is exclusive, including explicit fresh start")
+    if experiment_name == "b2_z1_vd17_amp_reference":
+        if any(v is not None for v in old_modes):
+            raise ValueError("VD17 accepts only its reference source, same-version resume or fresh training")
+        if resume_path:
+            runner.load(resume_path, load_optimizer=True, restore_curriculum=True)
+            env.reset()
+        elif vd17_from:
+            runner.load(vd17_from, load_optimizer=False, restore_curriculum=False)
+            runner.current_learning_iteration = 0
+            env.reset()
+        return
     other_modes = (resume_path, warm_start, startup_from, vd6_from, vd7_from, vd8_from,
                    vd9_from, vd9_warm_start, vd10_from, vd11_from)
+    if vd16_from is not None and (any(other_modes) or any(value is not None for value in (
+            vd12_from, vd13_from, vd14_from, vd15_from))):
+        raise ValueError("VD16 load mode is exclusive, including explicit fresh start")
+    if vd16_from is not None and experiment_name != "b2_z1_vd16_load_balance_amp":
+        raise ValueError("VD16 source requires the VD16 experiment")
+    if experiment_name == "b2_z1_vd16_load_balance_amp" and (
+            any(other_modes[1:]) or any(value is not None for value in (
+                vd12_from, vd13_from, vd14_from, vd15_from)) or legacy_curriculum is not None):
+        raise ValueError("VD16 accepts only --vd16-from, same-version resume, or fresh training")
+    if vd15_from is not None and (any(other_modes) or vd12_from is not None
+                                  or vd13_from is not None or vd14_from is not None):
+        raise ValueError("VD15 load mode is exclusive, including explicit fresh start")
+    if vd15_from is not None and experiment_name != "b2_z1_vd15_swing_rhythm_amp":
+        raise ValueError("VD15 source requires the VD15 experiment")
+    if experiment_name == "b2_z1_vd15_swing_rhythm_amp" and (
+            any(other_modes[1:]) or vd12_from is not None or vd13_from is not None
+            or vd14_from is not None or legacy_curriculum is not None):
+        raise ValueError("VD15 accepts only --vd15-from, same-version resume, or fresh training")
     if vd14_from is not None and (any(other_modes) or vd12_from is not None or vd13_from is not None):
         raise ValueError("VD14 load mode is exclusive, including explicit fresh start")
     if vd14_from is not None and experiment_name != "b2_z1_vd14_posture_amp":
@@ -55,7 +158,15 @@ def load_training_checkpoint(runner, env, experiment_name, resume_path=None,
         if any((warm_start, startup_from, vd6_from, vd7_from, vd8_from, vd9_from,
                 vd9_warm_start, vd10_from, vd11_from)) or legacy_curriculum is not None:
             raise ValueError("VD12 accepts only --vd12-from, a same-version resume, or fresh training")
-    if vd14_from:
+    if vd16_from:
+        runner.load(vd16_from, load_optimizer=False, restore_curriculum=True, migrate_vd16=True)
+        runner.current_learning_iteration = 0
+        env.reset()
+    elif vd15_from:
+        runner.load(vd15_from, load_optimizer=False, restore_curriculum=True, migrate_vd15=True)
+        runner.current_learning_iteration = 0
+        env.reset()
+    elif vd14_from:
         # Same mount/commands: retain the learned task curriculum, but begin a
         # new reward experiment without importing Adam moments or iteration.
         runner.load(vd14_from, load_optimizer=False, restore_curriculum=True, migrate_vd14=True)

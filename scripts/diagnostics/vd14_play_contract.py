@@ -29,9 +29,9 @@ URDF, TCP_POSITION = mount_evaluation.URDF, mount_evaluation.TCP_POSITION
 STARTUP_PROFILE, WORK_DISTANCE_M = mount_evaluation.STARTUP_PROFILE, mount_evaluation.WORK_DISTANCE_M
 
 
-def validate_posture_checkpoint(checkpoint, agent, saved, profile):
+def validate_posture_checkpoint(checkpoint, agent, saved, profile, *, expected_experiment=EXPERIMENT):
     state = mount_evaluation.validate_mount_checkpoint(
-        checkpoint, agent, saved, profile, expected_experiment=EXPERIMENT)
+        checkpoint, agent, saved, profile, expected_experiment=expected_experiment)
     expected = posture.posture_profile()
     if (checkpoint.get('vd14_posture_profile') != expected
             or saved.get('vd14_posture_profile') != expected):

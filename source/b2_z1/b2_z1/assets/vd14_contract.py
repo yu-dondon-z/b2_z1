@@ -21,7 +21,7 @@ def posture_profile():
     }
 
 
-def validate_environment_profile(cfg):
+def validate_environment_profile(cfg, *, front_width_enabled=True):
     vd13_contract.validate_environment_profile(cfg)
     expected = posture_profile()
     tilt, width = cfg.rewards.base_tilt, cfg.rewards.vd14_front_width
@@ -29,13 +29,17 @@ def validate_environment_profile(cfg):
             or tilt.weight != expected["base_tilt_weight"]
             or tilt.params["deadzone"] != expected["base_tilt_deadzone_rad"]
             or tilt.params["scale"] != expected["base_tilt_scale_rad"]
-            or width.weight != expected["front_width_weight"]
+            or tilt.func.__name__ != "base_tilt_penalty"):
+        raise ValueError("VD14 actual posture rewards differ from their saved profile")
+    if not front_width_enabled:
+        if width is not None:
+            raise ValueError("VD22 reward-lite requires the front-width reward to be absent")
+    elif (width is None or width.weight != expected["front_width_weight"]
             or width.params["minimum_width"] != expected["front_min_width_m"]
             or width.params["scale"] != expected["front_width_scale_m"]
             or width.params["asset_cfg"].body_names != expected["front_body_names"]
             or not width.params["asset_cfg"].preserve_order
-            or width.func.__name__ != "front_stance_width_penalty"
-            or tilt.func.__name__ != "base_tilt_penalty"):
+            or width.func.__name__ != "front_stance_width_penalty"):
         raise ValueError("VD14 actual posture rewards differ from their saved profile")
 
 

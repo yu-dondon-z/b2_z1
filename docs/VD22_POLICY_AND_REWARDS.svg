@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1130" viewBox="0 0 1440 1130" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">VD22 全身策略与奖励</title>
+  <desc id="description">B2 与 Z1 的 PPO 和 AMP 训练结构，包括 Actor、Critic、AMP 判别器及 27 项非零任务奖励权重。</desc>
+  <defs>
+    <linearGradient id="hero" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#13263f"/>
+      <stop offset="1" stop-color="#183953"/>
+    </linearGradient>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", sans-serif; fill: #162b43; }
+      .hero-title { font-size: 45px; font-weight: 700; fill: #fff; }
+      .hero-label { font-size: 17px; font-weight: 700; fill: #a7ece3; letter-spacing: 2px; }
+      .hero-aside { font-size: 22px; font-weight: 600; fill: #e6eff8; }
+      .section { font-size: 27px; font-weight: 700; }
+      .meta { font-size: 17px; fill: #4c617a; }
+      .card { fill: #fff; stroke: #d7e1eb; stroke-width: 1.2; }
+      .name { font-size: 24px; font-weight: 700; }
+      .tag { font-size: 15px; font-weight: 600; fill: #3b5773; }
+      .mono { font-family: "DejaVu Sans Mono", "Consolas", monospace; font-variant-numeric: tabular-nums; }
+      .dims { font-size: 22px; font-weight: 700; fill: #24476a; }
+      .copy { font-size: 17px; fill: #314963; }
+      .group { font-size: 19px; font-weight: 700; }
+      .item { font-size: 16.5px; fill: #314963; }
+      .value { font-size: 17px; font-weight: 700; text-anchor: end; fill: #8a3946; }
+      .positive { fill: #126557; }
+      .rule { stroke: #e4eaf1; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="1130" fill="#f3f6fa"/>
+  <g aria-label="标题">
+    <rect x="44" y="32" width="1352" height="130" rx="18" fill="url(#hero)"/>
+    <rect x="76" y="58" width="27" height="4" rx="2" fill="#79d8ca"/>
+    <text x="115" y="66" class="hero-label">B2 + Z1</text>
+    <text x="74" y="124" class="hero-title">VD22 全身策略与奖励</text>
+    <text x="1358" y="112" text-anchor="end" class="hero-aside">PPO + AMP</text>
+  </g>
+
+  <g aria-label="策略网络">
+    <rect x="44" y="192" width="5" height="25" rx="2.5" fill="#278f86"/>
+    <text x="60" y="214" class="section">策略网络</text>
+    <text x="1396" y="213" text-anchor="end" class="meta">数字为各层维度</text>
+
+    <g transform="translate(44 232)" aria-label="Actor">
+      <rect width="436" height="232" rx="15" class="card"/>
+      <text x="24" y="42" class="name">Actor</text>
+      <text x="412" y="40" text-anchor="end" class="tag">关节控制 · ELU</text>
+      <rect x="24" y="60" width="388" height="43" rx="7" fill="#eef4f9"/>
+      <text x="40" y="89" class="mono dims">70 → 512 → 256 → 128 → 18</text>
+      <text x="24" y="130" class="copy">输入：底盘速度指令、末端目标位姿、机身角速度、</text>
+      <text x="24" y="154" class="copy">投影重力、关节位置与速度、上一拍动作</text>
+      <text x="24" y="190" class="copy">输出：12 个腿关节 + 6 个臂关节的位置指令</text>
+      <text x="24" y="214" class="copy">目标关节角 = 默认关节角 + 0.25 × 动作</text>
+    </g>
+
+    <g transform="translate(502 232)" aria-label="Critic">
+      <rect width="436" height="232" rx="15" class="card"/>
+      <text x="24" y="42" class="name">Critic</text>
+      <text x="412" y="40" text-anchor="end" class="tag">价值估计 · ELU</text>
+      <rect x="24" y="60" width="388" height="43" rx="7" fill="#eef4f9"/>
+      <text x="40" y="89" class="mono dims">101 → 512 → 256 → 128 → 1</text>
+      <text x="24" y="130" class="copy">输入：Actor 观测 + 底盘线速度、关节力矩、</text>
+      <text x="24" y="154" class="copy">机身外力、末端相对位姿</text>
+      <text x="24" y="190" class="copy">输出：状态价值估计</text>
+    </g>
+
+    <g transform="translate(960 232)" aria-label="AMP 判别器">
+      <rect width="436" height="232" rx="15" class="card"/>
+      <text x="24" y="42" class="name">AMP 判别器</text>
+      <text x="412" y="40" text-anchor="end" class="tag">动作模仿 · LeakyReLU</text>
+      <rect x="24" y="60" width="388" height="43" rx="7" fill="#e8f5f2"/>
+      <text x="40" y="89" class="mono dims positive">86 → 1024 → 512 → 1</text>
+      <text x="24" y="130" class="copy">输入：拼接相邻两帧，每帧 43 维腿部与底盘特征</text>
+      <text x="24" y="166" class="copy">输出：用于计算模仿奖励的判别分数</text>
+      <text x="24" y="202" class="copy">19 段 B2 参考动作，预加载 20 万对状态转移</text>
+    </g>
+  </g>
+
+  <g aria-label="奖励混合公式">
+    <rect x="44" y="484" width="1352" height="55" rx="11" fill="#dfeeea"/>
+    <text x="70" y="519" class="group positive">PPO 总奖励</text>
+    <path d="M222 496v30" stroke="#a8c9c0"/>
+    <text x="246" y="519" class="group">0.8 × 任务奖励 + 0.2 × AMP 原始奖励</text>
+  </g>
+
+  <g aria-label="任务奖励权重">
+    <rect x="44" y="565" width="5" height="25" rx="2.5" fill="#278f86"/>
+    <text x="60" y="587" class="section">任务奖励权重</text>
+    <text x="1396" y="586" text-anchor="end" class="meta">27 项非零权重</text>
+
+    <g transform="translate(44 605)" aria-label="指令跟踪">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">指令跟踪</text>
+      <path d="M20 40h625 M332.5 49v44" class="rule"/>
+      <text x="20" y="65" class="item">前向速度</text>
+      <text x="313" y="65" class="mono value positive" data-term="vd21_forward_velocity">+6.0</text>
+      <text x="352" y="65" class="item">偏航角速度</text>
+      <text x="645" y="65" class="mono value positive" data-term="track_ang_vel_z">+2.5</text>
+      <text x="20" y="91" class="item">枪尖 TCP 位置</text>
+      <text x="313" y="91" class="mono value positive" data-term="end_effector_position_tracking_exp">+5.0</text>
+    </g>
+
+    <g transform="translate(731 605)" aria-label="持续侧漂">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">持续侧漂</text>
+      <path d="M20 40h625" class="rule"/>
+      <text x="20" y="65" class="item">横向速度持续偏差</text>
+      <text x="313" y="65" class="mono value" data-term="vd21_lateral_drift">−0.75</text>
+    </g>
+
+    <g transform="translate(44 728)" aria-label="枪尖与枪轴">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">枪尖与枪轴</text>
+      <path d="M20 40h625 M332.5 49v44" class="rule"/>
+      <text x="20" y="65" class="item">枪轴方向误差</text>
+      <text x="313" y="65" class="mono value" data-term="end_effector_orientation_error">−0.4</text>
+      <text x="352" y="65" class="item">工作偏航</text>
+      <text x="645" y="65" class="mono value" data-term="vd20_working_yaw">−0.5</text>
+      <text x="20" y="91" class="item">枪尖高频抖动</text>
+      <text x="313" y="91" class="mono value" data-term="vd11_world_tcp_highpass_200hz">−0.3</text>
+    </g>
+
+    <g transform="translate(731 728)" aria-label="机身姿态">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">机身姿态</text>
+      <path d="M20 40h625 M332.5 49v44" class="rule"/>
+      <text x="20" y="65" class="item">机身倾斜</text>
+      <text x="313" y="65" class="mono value" data-term="base_tilt">−8.0</text>
+      <text x="352" y="65" class="item">竖直速度</text>
+      <text x="645" y="65" class="mono value" data-term="base_linear_velocity">−3.0</text>
+      <text x="20" y="91" class="item">滚转 / 俯仰角速度</text>
+      <text x="313" y="91" class="mono value" data-term="base_angular_velocity">−0.5</text>
+      <text x="352" y="91" class="item">前脚站距不足</text>
+      <text x="645" y="91" class="mono value" data-term="vd14_front_width">−2.0</text>
+    </g>
+
+    <g transform="translate(44 851)" aria-label="步态与落脚">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">步态与落脚</text>
+      <path d="M20 40h625 M332.5 49v44" class="rule"/>
+      <text x="20" y="65" class="item">脚滑</text>
+      <text x="313" y="65" class="mono value" data-term="feet_slide">−1.0</text>
+      <text x="352" y="65" class="item">摆脚过快下落</text>
+      <text x="645" y="65" class="mono value" data-term="vd9_foot_descent_200hz">−2.0</text>
+      <text x="20" y="91" class="item">落脚冲击</text>
+      <text x="313" y="91" class="mono value" data-term="vd11_foot_impact_200hz">−0.5</text>
+      <text x="352" y="91" class="item">摆脚净空不足</text>
+      <text x="645" y="91" class="mono value" data-term="vd20_swing_clearance_200hz">−0.15</text>
+    </g>
+
+    <g transform="translate(731 851)" aria-label="机械臂与动作平滑">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">机械臂与动作平滑</text>
+      <path d="M20 40h625 M332.5 49v44" class="rule"/>
+      <text x="20" y="65" class="item">臂关节速度</text>
+      <text x="313" y="65" class="mono value" data-term="arm_joint_velocity">−0.02</text>
+      <text x="352" y="65" class="item">臂关节偏离默认姿态</text>
+      <text x="645" y="65" class="mono value" data-term="arm_deviation">−0.1</text>
+      <text x="20" y="91" class="item">动作变化</text>
+      <text x="313" y="91" class="mono value" data-term="action_rate_l2">−0.01</text>
+      <text x="352" y="91" class="item">动作平滑</text>
+      <text x="645" y="91" class="mono value" data-term="action_smoothness">−0.01</text>
+    </g>
+
+    <g transform="translate(44 974)" aria-label="关节与能耗">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">关节与能耗</text>
+      <path d="M20 40h625 M332.5 49v44" class="rule"/>
+      <text x="20" y="65" class="item">关节限位</text>
+      <text x="313" y="65" class="mono value" data-term="dof_pos_limits">−1.0</text>
+      <text x="352" y="65" class="item">关节加速度</text>
+      <text x="645" y="65" class="mono value" data-term="dof_acc_l2">−2.5e−7</text>
+      <text x="20" y="91" class="item">关节力矩</text>
+      <text x="313" y="91" class="mono value" data-term="dof_torques_l2">−1.25e−5</text>
+      <text x="352" y="91" class="item">关节功率</text>
+      <text x="645" y="91" class="mono value" data-term="joint_power">−2.5e−5</text>
+    </g>
+
+    <g transform="translate(731 974)" aria-label="接触与净空保护">
+      <rect width="665" height="108" rx="12" class="card"/>
+      <text x="20" y="30" class="group">接触与净空保护</text>
+      <path d="M20 40h625 M332.5 49v44" class="rule"/>
+      <text x="20" y="65" class="item">非期望接触</text>
+      <text x="313" y="65" class="mono value" data-term="undesired_contacts">−1.0</text>
+      <text x="352" y="65" class="item">枪体撑地</text>
+      <text x="645" y="65" class="mono value" data-term="tool_support_force">−2.0</text>
+      <text x="20" y="91" class="item">枪体几何净空不足</text>
+      <text x="313" y="91" class="mono value" data-term="vd12_gun_clearance">−1.0</text>
+      <text x="352" y="91" class="item">几何侵入失败</text>
+      <text x="645" y="91" class="mono value" data-term="vd12_geometry_failure">−100.0</text>
+    </g>
+    <text x="44" y="1110" class="meta">步频与重复迈腿代价未启用（权重 0）</text>
+  </g>
+</svg>

@@ -51,14 +51,15 @@ class VD5WorldSeamCommand(UniformPoseWBCCommand):
             )
             self._vd5_last_ground_curriculum_step = current_step
 
+    def _sample_ground_target(self, env_ids, points_w, base_w):
+        return sample_polyline_behind_position(points_w, base_w, self.trailing_distance)
+
     def _set_seam_target(self, env_ids):
         base_command = self.env.command_manager.get_term("base_velocity")
         seam_points_w = base_command.curve_points_w[env_ids]
         base_pos_w = self.robot.data.body_pos_w[env_ids, self.base_idx]
         base_quat_w = self.robot.data.body_state_w[env_ids, self.base_idx, 3:7]
-        seam_target_pos_w = sample_polyline_behind_position(
-            seam_points_w, base_pos_w, self.trailing_distance
-        )
+        seam_target_pos_w = self._sample_ground_target(env_ids, seam_points_w, base_pos_w)
         seam_target_pos_b = world_position_to_base(seam_target_pos_w, base_pos_w, base_quat_w)
         effective_target_pos_b = blend_target_position(
             self.pose_command[env_ids, :3], seam_target_pos_b, self._vd5_ground_blend

@@ -248,11 +248,13 @@ class VD12PlayContractTests(unittest.TestCase):
         actor = Mock(return_value=TensorStub(np.zeros((1, 18))))
         namespace = dict(
             state,
+            phase_prefix=None,
             args=SimpleNamespace(duration=30., real_time=False),
             simulation_app=SimpleNamespace(is_running=lambda: True),
             torch=SimpleNamespace(inference_mode=nullcontext,
                 isfinite=lambda value: TensorStub(np.isfinite(value.array))),
-            observations={"policy": TensorStub(np.zeros((1, 70)))},
+            observations={"policy": TensorStub(np.zeros((1, 70))),
+                          "amp_obs": TensorStub(np.full((1, 43), .25))},
             raw=raw, env=env, actor=actor, actor_file=io.StringIO(), json=json, time=__import__("time"),
         )
         # env_step updates the execution namespace as a real callback does.
@@ -268,6 +270,7 @@ class VD12PlayContractTests(unittest.TestCase):
         recorded = [json.loads(line) for line in namespace["actor_file"].getvalue().splitlines()]
         self.assertEqual(len(recorded), 1)
         self.assertEqual(recorded[0]["observations"], [[0.] * 70])
+        self.assertEqual(recorded[0]["amp_observations"], [[.25] * 43])
 
     def test_entry_restores_curriculum_before_nominal_override_and_reset(self):
         tree = ast.parse(SCRIPT.read_text())

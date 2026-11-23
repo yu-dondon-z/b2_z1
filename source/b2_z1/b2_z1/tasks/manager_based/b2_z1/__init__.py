@@ -7,6 +7,48 @@ import gymnasium as gym
 
 from . import agents
 
+for _stage in ("Gait", "Arm", "ArmSoftDescent", "ArmRewardLite", "ArmMix25", "ArmMix25XY", "ArmMix25XY20", "ArmHoldXY20", "ArmSmallXY20", "Mid25", "Full25", "Full50", "Full75", "ArmMix50", "ArmMix75", "Track", "TrackOnly", "TrackRearFov"):
+    gym.register(
+        id=f"Unitree-b2z1-VD22-{_stage}",
+        entry_point="b2_z1.envs:B2Z1VD10ManagerAMPBasedRLEnv", disable_env_checker=True,
+        kwargs={"env_cfg_entry_point": f"{__name__}.b2_z1_vd22_env_cfg:B2Z1VD22{_stage}EnvCfg",
+                "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:VD22PPORunnerCfg"})
+
+for _play_suffix, _cfg_suffix in (("", "EnvCfg"), ("-Play", "PlayEnvCfg")):
+    gym.register(
+        id=f"Unitree-b2z1-VD21-Velocity{_play_suffix}",
+        entry_point="b2_z1.envs:B2Z1VD10ManagerAMPBasedRLEnv", disable_env_checker=True,
+        kwargs={"env_cfg_entry_point": f"{__name__}.b2_z1_vd21_env_cfg:B2Z1VD21{_cfg_suffix}",
+                "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:VD21PPORunnerCfg"})
+
+for _play_suffix, _cfg_suffix in (("", "EnvCfg"), ("-Play", "PlayEnvCfg")):
+    gym.register(
+        id=f"Unitree-b2z1-VD20-Velocity{_play_suffix}",
+        entry_point="b2_z1.envs:B2Z1VD10ManagerAMPBasedRLEnv", disable_env_checker=True,
+        kwargs={"env_cfg_entry_point": f"{__name__}.b2_z1_vd20_env_cfg:B2Z1VD20{_cfg_suffix}",
+                "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:VD20PPORunnerCfg"})
+
+for _play_suffix, _cfg_suffix in (("", "EnvCfg"), ("-Play", "PlayEnvCfg")):
+    gym.register(
+        id=f"Unitree-b2z1-VD19-Velocity{_play_suffix}",
+        entry_point="b2_z1.envs:B2Z1VD10ManagerAMPBasedRLEnv", disable_env_checker=True,
+        kwargs={"env_cfg_entry_point": f"{__name__}.b2_z1_vd19_env_cfg:B2Z1VD19{_cfg_suffix}",
+                "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:VD19PPORunnerCfg"})
+
+for _play_suffix, _cfg_suffix in (("", "EnvCfg"), ("-Play", "PlayEnvCfg")):
+    gym.register(
+        id=f"Unitree-b2z1-VD18-Velocity{_play_suffix}",
+        entry_point="b2_z1.envs:B2Z1ManagerAMPBasedRLEnv", disable_env_checker=True,
+        kwargs={"env_cfg_entry_point": f"{__name__}.b2_z1_vd18_env_cfg:B2Z1VD18{_cfg_suffix}",
+                "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:VD18PPORunnerCfg"})
+
+for _play_suffix, _cfg_suffix in (("", "EnvCfg"), ("-Play", "PlayEnvCfg")):
+    gym.register(
+        id=f"Unitree-b2z1-VD17-Velocity{_play_suffix}",
+        entry_point="b2_z1.envs:B2Z1ManagerAMPBasedRLEnv", disable_env_checker=True,
+        kwargs={"env_cfg_entry_point": f"{__name__}.b2_z1_vd17_env_cfg:B2Z1VD17{_cfg_suffix}",
+                "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:VD17PPORunnerCfg"})
+
 ##
 # Register Gym environments.
 ##
@@ -166,6 +208,30 @@ for _suffix, _config in (("", "B2Z1VD13EnvCfg"), ("-Play", "B2Z1VD13PlayEnvCfg")
         kwargs={
             "env_cfg_entry_point": f"{__name__}.b2_z1_vd13_env_cfg:{_config}",
             "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:VD13PPORunnerCfg",
+        },
+    )
+
+
+for _suffix, _config in (("", "B2Z1VD16EnvCfg"), ("-Play", "B2Z1VD16PlayEnvCfg")):
+    gym.register(
+        id=f"Unitree-b2z1-VD16-Velocity{_suffix}",
+        entry_point="b2_z1.envs:B2Z1VD10ManagerAMPBasedRLEnv",
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"{__name__}.b2_z1_vd16_env_cfg:{_config}",
+            "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:VD16PPORunnerCfg",
+        },
+    )
+
+
+for _suffix, _config in (("", "B2Z1VD15EnvCfg"), ("-Play", "B2Z1VD15PlayEnvCfg")):
+    gym.register(
+        id=f"Unitree-b2z1-VD15-Velocity{_suffix}",
+        entry_point="b2_z1.envs:B2Z1VD10ManagerAMPBasedRLEnv",
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"{__name__}.b2_z1_vd15_env_cfg:{_config}",
+            "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:VD15PPORunnerCfg",
         },
     )
 
