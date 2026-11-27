@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/AIRSEAI/AIRSEAI-1.0",
+  "commit": "5a6148f598b8f876ad86883de8d48e90fcf261e7",
+  "upstream_path": "airseai_description/urdf/meshes/Helios_Lede_20220314.stl",
+  "local_file": "robosense_helios_16.stl",
+  "bytes": 3295184,
+  "sha256": "0911623ece108ef207256b81a319a57a439a6a8809bfa2f74e25e222c77571e6"
+}

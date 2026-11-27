@@ -12,7 +12,7 @@ import torch
 
 from .tcp_frame import (
     TCP_POS_IN_LINK06, TCP_QUAT_IN_LINK06, link_origin_velocity_w, link_pose_w,
-    quat_apply, quat_mul, tcp_pose_w, tcp_velocity_w,
+    quat_apply, quat_mul, tcp_pose_w, tcp_transform_for_asset, tcp_velocity_w,
 )
 
 
@@ -166,17 +166,20 @@ def tcp_angular_velocity_residual(
     return bounded_deadzone_quadratic(angular, scale, deadzone, max_penalty)
 
 
-def flange_target_from_tcp_pose(position_b, quaternion_b, linear_velocity_b, angular_velocity_b):
-    """Invert the fixed link06->TCP transform for the commanded flange pose/twist.
+def flange_target_from_tcp_pose(
+    position_b, quaternion_b, linear_velocity_b, angular_velocity_b,
+    *, tcp_pos=TCP_POS_IN_LINK06, tcp_quat=TCP_QUAT_IN_LINK06,
+):
+    """Invert the fixed flange->TCP transform for the commanded flange pose/twist.
 
     The flange follows the requested tool trajectory; it is never anchored to a
     single location while the commanded TCP moves. All velocities are expressed
     in the same base coordinates as the supplied target pose.
     """
-    rotation = quaternion_b.new_tensor(TCP_QUAT_IN_LINK06)
+    rotation = quaternion_b.new_tensor(tcp_quat)
     inverse_rotation = rotation * rotation.new_tensor((1., -1., -1., -1.))
     flange_quaternion = quat_mul(quaternion_b, inverse_rotation.expand_as(quaternion_b))
-    offset = position_b.new_tensor(TCP_POS_IN_LINK06).expand_as(position_b)
+    offset = position_b.new_tensor(tcp_pos).expand_as(position_b)
     offset_b = quat_apply(flange_quaternion, offset)
     return (
         position_b - offset_b,
@@ -203,9 +206,11 @@ def _flange_state_and_target(env, command_name, base_name, flange_name):
     # The configured TCP attitude is constant throughout each trajectory. Its
     # instantaneous resample is handled by pose tracking, not a finite difference.
     desired_tcp_angular = torch.zeros_like(desired_tcp_velocity)
+    tcp_pos, tcp_quat = tcp_transform_for_asset(asset)
     target = flange_target_from_tcp_pose(
         command.command[:, :3], command.command[:, 3:7],
         desired_tcp_velocity, desired_tcp_angular,
+        tcp_pos=tcp_pos, tcp_quat=tcp_quat,
     )
     position_error = position_b - target[0]
     command.metrics['flange_position_error'] = torch.linalg.vector_norm(position_error, dim=-1)
@@ -263,16 +268,17 @@ def flange_angular_velocity_residual(
     return bounded_deadzone_quadratic(angular, scale, deadzone, max_penalty)
 
 
-def arm_joint_velocity_l2(env, asset_cfg, command_name: str = "ee_target") -> torch.Tensor:
+def arm_joint_velocity_l2(
+    env, asset_cfg, command_name: str = "ee_target", expected_num_joints: int = 6
+) -> torch.Tensor:
     """Mild internal-arm-motion regularization using resolved joint IDs.
 
-    The entity config must select exactly the six Z1 arm joints. No assumption
-    is made about their positions in the articulation or action vector.
+    No assumption is made about arm joint positions in the articulation or action vector.
     """
     asset = env.scene[asset_cfg.name]
     velocity = asset.data.joint_vel[:, asset_cfg.joint_ids]
-    if velocity.shape[-1] != 6:
-        raise ValueError("VD3 arm velocity regularization requires exactly six selected arm joints.")
+    if velocity.shape[-1] != expected_num_joints:
+        raise ValueError(f"Arm velocity regularization requires exactly {expected_num_joints} selected arm joints.")
     command = env.command_manager.get_term(command_name)
     command.metrics["arm_joint_velocity_rms"] = velocity.square().mean(dim=-1).sqrt()
     return velocity.square().sum(dim=-1)

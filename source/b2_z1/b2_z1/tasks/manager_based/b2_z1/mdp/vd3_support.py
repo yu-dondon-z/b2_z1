@@ -123,8 +123,8 @@ def _tool_force_history(env, sensor_cfg, duration_s: float) -> torch.Tensor:
         body_ids = [body_ids]
     else:
         body_ids = list(body_ids)
-    if len(body_ids) != 1 or sensor.body_names[body_ids[0]] != "link06":
-        raise ValueError("Tool support requires sensor_cfg to select exactly the merged gun body 'link06'.")
+    if len(body_ids) != 1 or sensor.body_names[body_ids[0]] not in ("link06", "ar5_link7"):
+        raise ValueError("Tool support requires sensor_cfg to select exactly the merged gun body ('link06' or 'ar5_link7').")
 
     # ContactSensor history is newest first and is forcibly refreshed on each
     # physics update whenever history_length > 0, including lazy sensor scenes.

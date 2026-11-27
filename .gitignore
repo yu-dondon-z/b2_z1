@@ -82,6 +82,7 @@ tests/
 !/tests/test_vd14_posture.py
 !/tests/test_vd14_play_review.py
 !/tests/test_vd*.py
+!/tests/test_ve1*.py
 !/tests/README.md
 
 # Docker history

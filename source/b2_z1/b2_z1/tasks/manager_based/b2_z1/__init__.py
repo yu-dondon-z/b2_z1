@@ -7,6 +7,13 @@ import gymnasium as gym
 
 from . import agents
 
+for _stage in ("Gait", "ArmSmall25", "ArmMid25", "ArmFull25", "ArmFull50", "ArmFull75", "Track", "TrackRearFov"):
+    gym.register(
+        id=f"Unitree-b2ar5-VE1-{_stage}",
+        entry_point="b2_z1.envs:B2Z1VD10ManagerAMPBasedRLEnv", disable_env_checker=True,
+        kwargs={"env_cfg_entry_point": f"{__name__}.b2_ar5_ve1_env_cfg:B2AR5VE1{_stage}EnvCfg",
+                "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:VE1PPORunnerCfg"})
+
 for _stage in ("Gait", "Arm", "ArmSoftDescent", "ArmRewardLite", "ArmMix25", "ArmMix25XY", "ArmMix25XY20", "ArmHoldXY20", "ArmSmallXY20", "Mid25", "Full25", "Full50", "Full75", "ArmMix50", "ArmMix75", "Track", "TrackOnly", "TrackRearFov"):
     gym.register(
         id=f"Unitree-b2z1-VD22-{_stage}",

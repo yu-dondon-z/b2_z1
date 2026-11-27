@@ -1,0 +1,219 @@
+{
+  "version": "VE1 B2+AR5 right arm (J6 +/-90 deg) + 1.1m rod + Helios 16 + LightCab",
+  "arm_model": "AR5-5_07R-W4C4A2",
+  "arm_side": "right",
+  "arm_dof": 7,
+  "mount_parent_link": "base_link",
+  "mount_child_link": "ar5_base",
+  "mount_xyz_m": [
+    -0.075,
+    0.0,
+    0.09
+  ],
+  "mount_rpy_rad": [
+    0.0,
+    0.0,
+    3.141592653589793
+  ],
+  "arm_base_x_span_m": [
+    -0.1315,
+    -0.0185
+  ],
+  "gap_lidar_to_control_box_m": 0.067,
+  "gap_control_box_to_arm_base_m": 0.0635,
+  "gap_arm_base_to_user_interface_m": 0.0435,
+  "helios16": {
+    "model": "RoboSense RS-Helios-16P",
+    "link": "helios16_link",
+    "optical_center_xyz_m": [
+      0.342,
+      0.0,
+      0.1785
+    ],
+    "base_z_m": 0.115,
+    "top_z_m": 0.215,
+    "x_span_m": [
+      0.292,
+      0.392
+    ],
+    "diameter_m": 0.1,
+    "height_m": 0.1,
+    "mass_kg": 1.0
+  },
+  "control_box": {
+    "model": "ROKAE LightCab LC-0103",
+    "link": "ar5_control_box_link",
+    "mount_orientation": "horizontal_transverse (228.5 mm across Y, 180 mm along X)",
+    "bottom_center_xyz_m": [
+      0.135,
+      0.0,
+      0.088
+    ],
+    "size_xyz_m": [
+      0.18,
+      0.2285,
+      0.088
+    ],
+    "x_span_m": [
+      0.045,
+      0.225
+    ],
+    "y_span_m": [
+      -0.1143,
+      0.1143
+    ],
+    "z_span_m": [
+      0.088,
+      0.176
+    ],
+    "mass_kg": 2.4
+  },
+  "b2_user_interface": {
+    "model": "Unitree B2 Dorsal User Interface Module (clean box)",
+    "link": "b2_user_interface_link",
+    "bottom_center_xyz_m": [
+      -0.22,
+      0.0,
+      0.088
+    ],
+    "size_xyz_m": [
+      0.09,
+      0.19,
+      0.029
+    ],
+    "x_span_m": [
+      -0.265,
+      -0.175
+    ],
+    "y_span_m": [
+      -0.095,
+      0.095
+    ],
+    "z_span_m": [
+      0.088,
+      0.117
+    ],
+    "note": "Flat rectangular dorsal interface housing without top cylinders; native mass already in base_link"
+  },
+  "end_effector_rod": {
+    "mesh": "gun/meshes/vd10_hollow_tube.stl",
+    "axis_in_link7": [
+      0,
+      0,
+      1
+    ],
+    "length_m": 1.1,
+    "outer_diameter_m": 0.056,
+    "inner_diameter_m": 0.052,
+    "mass_kg": 2.93,
+    "clamp_in_link7_m": [
+      -0.1,
+      0.0,
+      0.097
+    ],
+    "tip_from_clamp_m": 0.75,
+    "rear_from_clamp_m": 0.35,
+    "centre_in_link7_m": [
+      -0.1,
+      0.0,
+      0.29700000000000004
+    ],
+    "tcp_in_link7_m": [
+      -0.1,
+      0.0,
+      0.847
+    ],
+    "link7_combined_mass_kg": 3.262,
+    "link7_combined_com_m": [
+      -0.090099,
+      3e-06,
+      0.272368
+    ]
+  },
+  "flange_in_link7_m": [
+    0.0,
+    0.0,
+    0.097
+  ],
+  "tcp_link": "ar5_tcp",
+  "tcp_in_link7_m": [
+    -0.1,
+    0.0,
+    0.847
+  ],
+  "b2_mass_kg": 74.5803,
+  "helios16_mass_kg": 1.0,
+  "control_box_mass_kg": 2.4,
+  "ar5_with_rod_mass_kg": 13.599,
+  "total_mass_kg": 91.5803,
+  "b2_source_sha256": "b21de5407bfa1592d217e095eefa13e22af11179a36ec2e1175934529a10ce07",
+  "ar5_source_sha256": "d6abb972226fa133c52d93e10a4f3ad0e1c383df647e8348d764947f43c4fe70",
+  "helios_mesh_sha256": "0911623ece108ef207256b81a319a57a439a6a8809bfa2f74e25e222c77571e6",
+  "rod_mesh_sha256": "49b23983831d6ee10e7f8ce1a940ae056c9815c9e1ac760b77677203f81839d5",
+  "urdf_sha256": "dafd43594517344ab596b5bfdbbc0c72f9eff0f5d63a6261bcd96e6ba50f5ab4",
+  "arm_joints": [
+    {
+      "name": "joint1",
+      "origin_xyz": "0.0 0.0 0.0",
+      "axis": "0 0 1",
+      "lower": -3.1067,
+      "upper": 3.1067,
+      "effort": 108.0,
+      "velocity": 3.0543261909900763
+    },
+    {
+      "name": "joint2",
+      "origin_xyz": "0.0 0.0 0.1745",
+      "axis": "0 1 0",
+      "lower": -2.0944,
+      "upper": 2.0944,
+      "effort": 108.0,
+      "velocity": 3.0543261909900763
+    },
+    {
+      "name": "joint3",
+      "origin_xyz": "0.0 0.0 0.314",
+      "axis": "0 0 1",
+      "lower": -3.1067,
+      "upper": 3.1067,
+      "effort": 66.0,
+      "velocity": 4.71238898038469
+    },
+    {
+      "name": "joint4",
+      "origin_xyz": "0.01 0.0 0.0",
+      "axis": "0 1 0",
+      "lower": -1.0472,
+      "upper": 2.5307,
+      "effort": 66.0,
+      "velocity": 5.235987755982989
+    },
+    {
+      "name": "joint5",
+      "origin_xyz": "-0.01 0.0 0.272",
+      "axis": "0 0 1",
+      "lower": -3.1067,
+      "upper": 3.1067,
+      "effort": 19.0,
+      "velocity": 4.1887902047863905
+    },
+    {
+      "name": "joint6",
+      "origin_xyz": "0.0 0.0 0.0",
+      "axis": "0 1 0",
+      "lower": -1.5708,
+      "upper": 1.5708,
+      "effort": 19.0,
+      "velocity": 4.1887902047863905
+    },
+    {
+      "name": "joint7",
+      "origin_xyz": "0.0 0.0 0.0",
+      "axis": "1 0 0",
+      "lower": -1.0472,
+      "upper": 1.0472,
+      "effort": 19.0,
+      "velocity": 4.1887902047863905
+    }
+  ]
+}

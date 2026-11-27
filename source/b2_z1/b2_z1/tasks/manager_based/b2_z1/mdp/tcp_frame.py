@@ -22,12 +22,19 @@ HOLLOW_GUN_TCP_POS_IN_LINK06 = (0.975, 0.0, 0.1)
 HOLLOW_GUN_TCP_QUAT_IN_LINK06 = (1.0, 0.0, 0.0, 0.0)
 MOUNT75_TCP_POS_IN_LINK06 = (0.825, 0.0, 0.1)
 
+# VE1 ROKAE AR5-5_07R-W4C4A2 right arm + 1.1 m hollow rod along ar5_link7 +Z.
+# R_y(-pi/2) maps TCP +X -> ar5_link7 +Z (rod forward axis) and TCP +Z -> ar5_link7 -X (clamp outer side).
+VE1_TCP_POS_IN_LINK7 = (-0.10, 0.0, 0.847)
+VE1_TCP_QUAT_IN_LINK7 = (0.7071067811865476, 0.0, -0.7071067811865476, 0.0)
+
 
 def tcp_transform_for_asset(asset):
     """Select a TCP by the spawned URDF, without changing historical policies."""
     cfg = getattr(asset, "cfg", None)
     spawn = getattr(cfg, "spawn", None)
     asset_path = getattr(spawn, "asset_path", "")
+    if str(asset_path).endswith("b2_ar5_ve1.urdf"):
+        return VE1_TCP_POS_IN_LINK7, VE1_TCP_QUAT_IN_LINK7
     if str(asset_path).endswith("b2_z1_vd13_mount75.urdf"):
         return MOUNT75_TCP_POS_IN_LINK06, HOLLOW_GUN_TCP_QUAT_IN_LINK06
     if str(asset_path).endswith("b2_z1_vd10_hollow_gun.urdf"):
@@ -70,7 +77,9 @@ def tcp_parent(asset) -> tuple[int, bool]:
         else:
             index = _find_body(asset, "link06")
             if index is None:
-                raise ValueError("TCP requires either dummy_target or link06 in the robot asset.")
+                index = _find_body(asset, "ar5_link7")
+            if index is None:
+                raise ValueError("TCP requires dummy_target, link06, or ar5_link7 in the robot asset.")
             cached = (index, True)
         asset._vd3_tcp_parent = cached
     return cached

@@ -368,6 +368,8 @@ class AMP_OnPolicyRunner:
 
             # update policy
             loss_dict = self.alg.update()
+            if self.cfg.get("experiment_name") == "b2_ar5_ve1_staged_amp":
+                self._ve1_pin_locked_std()
 
             stop = time.time()
             learn_time = stop - start
@@ -518,6 +520,27 @@ class AMP_OnPolicyRunner:
         )
         print(log_string)
 
+    def _ve1_pin_locked_std(self, clamp_max: float | None = None):
+        """Clamp VE1 transfer action noise std and pin locked zero-scale joints."""
+        std = getattr(self.alg.policy, "std", None)
+        if std is None:
+            return
+        from b2_z1.assets.ve1_contract import LOCKED_JOINT_STD
+
+        locked = getattr(self, "_ve1_locked_indices", None)
+        if locked is None:
+            action = self.env.unwrapped.action_manager.get_term("JointPositionAction")
+            scale = torch.as_tensor(action._scale, device=std.device)
+            if scale.ndim >= 2:
+                scale = scale[0]
+            locked = (scale == 0.0).nonzero(as_tuple=True)[0].tolist() if scale.ndim == 1 else []
+            self._ve1_locked_indices = locked
+        with torch.no_grad():
+            if clamp_max is not None:
+                std.clamp_(min=LOCKED_JOINT_STD, max=clamp_max)
+            if locked:
+                std[locked] = LOCKED_JOINT_STD
+
     def save(self, path: str, infos=None):
         # -- Save model
         saved_dict = {
@@ -545,6 +568,17 @@ class AMP_OnPolicyRunner:
                                   "vd22_stage_profile", "vd22_speed_profile", "vd21_speed_profile",
                                   "vd20_alignment_profile", "vd14_posture_profile", "vd13_mount_profile",
                                   "vd12_geometry_profile")})
+        if experiment_name == "b2_ar5_ve1_staged_amp":
+            from b2_z1.assets.ve1_contract import validate_environment as validate_ve1_environment
+
+            cfg = self.env.unwrapped.cfg
+            validate_ve1_environment(cfg)
+            saved_dict.update(
+                vd5_curriculum_state=capture_vd5_curriculum_state(self.env),
+                ve1_source_checkpoint=deepcopy(getattr(self, "ve1_source_checkpoint", None)),
+                **{name: deepcopy(getattr(cfg, name)) for name in (
+                    "ve1_stage_profile", "ve1_speed_profile", "vd12_geometry_profile")},
+            )
         if experiment_name in {"b2_z1_vd20_alignment_amp", "b2_z1_vd21_split_velocity_amp"}:
             if experiment_name == "b2_z1_vd21_split_velocity_amp":
                 from b2_z1.assets.vd21_contract import validate_environment_profile
@@ -670,6 +704,34 @@ class AMP_OnPolicyRunner:
                 restore_vd5_curriculum_state(self.env, loaded_dict["vd5_curriculum_state"])
                 self.vd22_source_checkpoint = loaded_dict["vd22_source_checkpoint"]
             restore_curriculum = False
+        is_ve1 = self.cfg.get("experiment_name") == "b2_ar5_ve1_staged_amp"
+        if is_ve1:
+            from hashlib import sha256
+            from pathlib import Path
+
+            if any((legacy_curriculum is not None, migrate_vd5_startup, migrate_vd6, migrate_vd7,
+                    migrate_vd8, migrate_vd9, migrate_vd11, migrate_vd12, migrate_vd13,
+                    migrate_vd14, migrate_vd15, migrate_vd16, migrate_vd19, migrate_vd20,
+                    migrate_vd21, migrate_vd22)):
+                raise ValueError("VE1 cannot use historical VD migration flags")
+            if loaded_dict.get("training_experiment_name") != "b2_ar5_ve1_staged_amp":
+                raise ValueError(
+                    f"VE1 requires a VE1 checkpoint, got {loaded_dict.get('training_experiment_name')!r}"
+                )
+            if restore_curriculum:
+                if loaded_dict.get("ve1_stage_profile") != self.env.unwrapped.cfg.ve1_stage_profile:
+                    raise ValueError("VE1 same-stage --resume requires matching ve1_stage_profile; use --ve1-from for stage transfer")
+                restore_vd5_curriculum_state(self.env, loaded_dict["vd5_curriculum_state"])
+                self.ve1_source_checkpoint = loaded_dict.get("ve1_source_checkpoint")
+                restore_curriculum = False
+            else:
+                self.ve1_source_checkpoint = dict(
+                    path=str(Path(path).resolve()),
+                    sha256=sha256(Path(path).read_bytes()).hexdigest(),
+                    experiment=loaded_dict["training_experiment_name"],
+                    stage=(loaded_dict.get("ve1_stage_profile") or {}).get("stage_key"),
+                    iteration=loaded_dict["iter"],
+                )
         is_vd21 = self.cfg.get("experiment_name") == "b2_z1_vd21_split_velocity_amp"
         if migrate_vd21 and not is_vd21:
             raise ValueError("VD21 migration must target VD21")
@@ -936,6 +998,32 @@ class AMP_OnPolicyRunner:
             print(f"[INFO] Restored {version} curriculum: {state}")
         # -- Load model
         resumed_training = self.alg.policy.load_state_dict(loaded_dict["model_state_dict"])
+        if is_ve1 and not load_optimizer:
+            from b2_z1.assets.ve1_contract import TRANSFER_MAX_STD
+
+            if os.environ.get("VE1_ZERO_LATERAL_HEAD") == "1":
+                action = self.env.unwrapped.action_manager.get_term("JointPositionAction")
+                lat_indices = [
+                    idx for idx, name in enumerate(action._joint_names)
+                    if name in ("joint1", "joint7")
+                ]
+                final_layer = getattr(self.alg.policy, "actor", None)
+                if final_layer is not None and len(final_layer) > 0 and lat_indices:
+                    head = final_layer[-1]
+                    with torch.no_grad():
+                        head.weight[lat_indices].zero_()
+                        if head.bias is not None:
+                            head.bias[lat_indices].zero_()
+                    print(f"[INFO] VE1 transfer: zeroed lateral actor head rows for joint1/joint7 ({lat_indices})")
+
+            self._ve1_pin_locked_std(clamp_max=TRANSFER_MAX_STD)
+            std = getattr(self.alg.policy, "std", None)
+            if std is not None:
+                print(
+                    f"[INFO] VE1 transfer: clamped policy std <= {TRANSFER_MAX_STD:.2f} "
+                    f"(mean={std.mean().item():.3f}, max={std.max().item():.3f}, "
+                    f"locked_indices={getattr(self, '_ve1_locked_indices', [])})"
+                )
         if "discriminator_state_dict" in loaded_dict:
             self.alg.discriminator.load_state_dict(loaded_dict["discriminator_state_dict"])
             state = loaded_dict["amp_normalizer_state_dict"]

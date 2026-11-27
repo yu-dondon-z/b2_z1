@@ -239,3 +239,38 @@ class VD21PPORunnerCfg(VD20PPORunnerCfg):
 @configclass
 class VD22PPORunnerCfg(VD21PPORunnerCfg):
     experiment_name = "b2_z1_vd22_staged_amp"
+
+
+@configclass
+class VE1LegSymmetryCfg(RslRlSymmetryCfg):
+    """Left/right leg mirror consistency for VE1 19-DOF B2 + ROKAE AR5."""
+
+    use_data_augmentation = False
+    use_mirror_loss = True
+    data_augmentation_func = (
+        "b2_z1.tasks.manager_based.b2_z1.mdp.ve1_symmetry:ve1_left_right"
+    )
+    mirror_loss_coeff = 0.2
+    # joint1 is at index 4 and joint2 at index 9; the 12 B2 legs occupy these indices.
+    mirror_action_indices: list[int] = [0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13]
+
+
+@configclass
+class VE1PPORunnerCfg(PPORunnerCfg):
+    """Fresh-training PPO+AMP runner for VE1 19-DOF B2 + ROKAE AR5."""
+
+    experiment_name = "b2_ar5_ve1_staged_amp"
+    max_iterations = 6000
+    save_interval = 250
+    keep_last_checkpoints = 0
+    amp_cfg: AMPAlgorithmCfg = AMPAlgorithmCfg(
+        min_normalized_std=[0.01] * 19,
+        amp_task_reward_lerp=0.60,
+    )
+    algorithm = PPORunnerCfg().algorithm.replace(
+        learning_rate=3.0e-4,
+        schedule="adaptive",
+        entropy_coef=0.01,
+        symmetry_cfg=VE1LegSymmetryCfg(),
+    )
+

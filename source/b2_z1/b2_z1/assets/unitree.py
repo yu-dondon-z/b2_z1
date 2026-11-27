@@ -203,4 +203,98 @@ B2_Z1_MOUNT75_CFG = B2_Z1_HOLLOW_GUN_CFG.replace(
     )
 )
 
+# VE1 candidate: Unitree B2 + ROKAE AR5-5_07R-W4C4A2 right arm (7-DOF, J6 +/-90 deg, 1.1 m hollow rod).
+B2_AR5_VE1_CFG = UnitreeArticulationCfg(
+    spawn=UnitreeUrdfFileCfg(
+        asset_path=f"{B2Z1_ASSETS_DIR}/b2_ar5_ve1.urdf",
+        merge_fixed_joints=True,
+        replace_cylinders_with_capsules=False,
+        usd_dir=os.environ.get("VE1_ASSET_CACHE", "/dev/shm/ve1_ar5_assets"),
+        self_collision=False,
+    ),
+    init_state=ArticulationCfg.InitialStateCfg(
+        pos=(0.0, 0.0, 0.56),
+        joint_pos={
+            ".*R_hip_joint": -0.1,
+            ".*L_hip_joint": 0.1,
+            "F[L,R]_thigh_joint": 0.8,
+            "R[L,R]_thigh_joint": 1.0,
+            ".*_calf_joint": -1.5,
+            # AR5-5_07R-W4C4A2 mounted at joint0 (xyz=-0.075,0,0.09, yaw=pi):
+            # High-clearance mirror-symmetric startup posture matching VD10-VD22's safe launch:
+            # TCP near (-0.95, 0, 0.54 m) at base_z=0.56 m (~0.50 m at RSI base_z=0.52 m, pitch 45.8 deg)
+            # so initial base/arm sag + random exploration never slam the 1.1 m rod into the floor.
+            "joint1": 0.0,
+            "joint2": -0.20,
+            "joint3": 0.0,
+            "joint4": 2.02,
+            "joint5": 0.0,
+            "joint6": 0.56,
+            "joint7": 0.0,
+        },
+        joint_vel={".*": 0.0},
+    ),
+    actuators={
+        "M107-24-2": DelayedPDActuatorCfg(
+            joint_names_expr=[".*_hip_.*", ".*_thigh_.*"],
+            effort_limit_sim=200,
+            velocity_limit_sim=23,
+            stiffness=160.0,
+            damping=5.0,
+            friction=0.01,
+        ),
+        "2": DelayedPDActuatorCfg(
+            joint_names_expr=[".*_calf_.*"],
+            effort_limit_sim=320,
+            velocity_limit_sim=14,
+            stiffness=160.0,
+            damping=5.0,
+            friction=0.01,
+        ),
+        "ar5_shoulder": ImplicitActuatorCfg(
+            joint_names_expr=["joint1", "joint2"],
+            stiffness=220.0,
+            damping=12.0,
+            friction=0.01,
+            effort_limit_sim=108.0,
+            velocity_limit_sim=3.0543,
+        ),
+        "ar5_elbow": ImplicitActuatorCfg(
+            joint_names_expr=["joint4"],
+            stiffness=180.0,
+            damping=10.0,
+            friction=0.01,
+            effort_limit_sim=66.0,
+            velocity_limit_sim=4.7124,
+        ),
+        "ar5_wrist": ImplicitActuatorCfg(
+            joint_names_expr=["joint6", "joint7"],
+            stiffness=140.0,
+            damping=8.0,
+            friction=0.01,
+            effort_limit_sim=35.0,
+            velocity_limit_sim=4.1888,
+        ),
+        # Locked redundant roll joints (action scale 0.0 -> held at 0 rad); higher PD hold
+        # gain prevents passive inertial deflection while honoring hardware torque limits.
+        "ar5_locked_j3": ImplicitActuatorCfg(
+            joint_names_expr=["joint3"],
+            stiffness=500.0,
+            damping=25.0,
+            friction=0.01,
+            effort_limit_sim=66.0,
+            velocity_limit_sim=4.7124,
+        ),
+        "ar5_locked_j5": ImplicitActuatorCfg(
+            joint_names_expr=["joint5"],
+            stiffness=400.0,
+            damping=20.0,
+            friction=0.01,
+            effort_limit_sim=35.0,
+            velocity_limit_sim=4.1888,
+        ),
+    },
+)
+
+
 

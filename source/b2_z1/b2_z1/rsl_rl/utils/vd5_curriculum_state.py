@@ -32,8 +32,10 @@ def _startup_profile(env):
                "nominal_base_height_m": base_height, "nominal_joint_velocity_range": joint_velocity_range}
     vd10 = getattr(_command(env), "vd10_startup_profile", None)
     if vd10 is not None:
+        joint_pos_cfg = env.cfg.scene.robot.init_state.joint_pos
+        arm_indices = range(1, 8) if "joint7" in joint_pos_cfg else range(1, 7)
         profile["vd10"] = dict(vd10, arm_joint_reset_rad=[
-            float(env.cfg.scene.robot.init_state.joint_pos[f"joint{i}"]) for i in range(1, 7)
+            float(joint_pos_cfg[f"joint{i}"]) for i in arm_indices
         ])
     return profile
 
