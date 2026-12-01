@@ -368,7 +368,7 @@ class AMP_OnPolicyRunner:
 
             # update policy
             loss_dict = self.alg.update()
-            if self.cfg.get("experiment_name") == "b2_ar5_ve1_staged_amp":
+            if self.cfg.get("experiment_name") in {"b2_ar5_ve1_staged_amp", "b2_ar5_vf1_closed_loop_amp"}:
                 self._ve1_pin_locked_std()
 
             stop = time.time()
@@ -579,6 +579,17 @@ class AMP_OnPolicyRunner:
                 **{name: deepcopy(getattr(cfg, name)) for name in (
                     "ve1_stage_profile", "ve1_speed_profile", "vd12_geometry_profile")},
             )
+        if experiment_name == "b2_ar5_vf1_closed_loop_amp":
+            from b2_z1.assets.vf1_contract import validate_environment as validate_vf1_environment
+
+            cfg = self.env.unwrapped.cfg
+            validate_vf1_environment(cfg)
+            saved_dict.update(
+                vd5_curriculum_state=capture_vd5_curriculum_state(self.env),
+                vf1_source_checkpoint=deepcopy(getattr(self, "vf1_source_checkpoint", None)),
+                **{name: deepcopy(getattr(cfg, name)) for name in (
+                    "vf1_stage_profile", "vf1_speed_profile", "vd12_geometry_profile")},
+            )
         if experiment_name in {"b2_z1_vd20_alignment_amp", "b2_z1_vd21_split_velocity_amp"}:
             if experiment_name == "b2_z1_vd21_split_velocity_amp":
                 from b2_z1.assets.vd21_contract import validate_environment_profile
@@ -731,6 +742,53 @@ class AMP_OnPolicyRunner:
                     experiment=loaded_dict["training_experiment_name"],
                     stage=(loaded_dict.get("ve1_stage_profile") or {}).get("stage_key"),
                     iteration=loaded_dict["iter"],
+                )
+        is_vf1 = self.cfg.get("experiment_name") == "b2_ar5_vf1_closed_loop_amp"
+        vf1_from_ve1 = False
+        if is_vf1:
+            from hashlib import sha256
+            from pathlib import Path
+
+            if any((legacy_curriculum is not None, migrate_vd5_startup, migrate_vd6, migrate_vd7,
+                    migrate_vd8, migrate_vd9, migrate_vd11, migrate_vd12, migrate_vd13,
+                    migrate_vd14, migrate_vd15, migrate_vd16, migrate_vd19, migrate_vd20,
+                    migrate_vd21, migrate_vd22)):
+                raise ValueError("VF1 cannot use historical VD migration flags")
+            src_exp = loaded_dict.get("training_experiment_name")
+            if src_exp not in {"b2_ar5_vf1_closed_loop_amp", "b2_ar5_ve1_staged_amp"}:
+                raise ValueError(
+                    f"VF1 requires a VF1 or VE1 checkpoint, got {src_exp!r}"
+                )
+            if src_exp == "b2_ar5_ve1_staged_amp":
+                if load_optimizer or restore_curriculum:
+                    raise ValueError(
+                        "VE1 -> VF1 warm start requires --vf1-from (fresh optimizer, no curriculum restore)"
+                    )
+                vf1_from_ve1 = True
+                self.vf1_source_checkpoint = dict(
+                    path=str(Path(path).resolve()),
+                    sha256=sha256(Path(path).read_bytes()).hexdigest(),
+                    experiment=src_exp,
+                    stage=(loaded_dict.get("ve1_stage_profile") or {}).get("stage_key"),
+                    iteration=loaded_dict["iter"],
+                    transfer_mode="bias_folded_ve1_73d_to_vf1_74d",
+                )
+            elif restore_curriculum:
+                if loaded_dict.get("vf1_stage_profile") != self.env.unwrapped.cfg.vf1_stage_profile:
+                    raise ValueError(
+                        "VF1 same-stage --resume requires matching vf1_stage_profile; use --vf1-from for stage transfer"
+                    )
+                restore_vd5_curriculum_state(self.env, loaded_dict["vd5_curriculum_state"])
+                self.vf1_source_checkpoint = loaded_dict.get("vf1_source_checkpoint")
+                restore_curriculum = False
+            else:
+                self.vf1_source_checkpoint = dict(
+                    path=str(Path(path).resolve()),
+                    sha256=sha256(Path(path).read_bytes()).hexdigest(),
+                    experiment=src_exp,
+                    stage=(loaded_dict.get("vf1_stage_profile") or {}).get("stage_key"),
+                    iteration=loaded_dict["iter"],
+                    transfer_mode="vf1_stage_transfer",
                 )
         is_vd21 = self.cfg.get("experiment_name") == "b2_z1_vd21_split_velocity_amp"
         if migrate_vd21 and not is_vd21:
@@ -997,11 +1055,20 @@ class AMP_OnPolicyRunner:
                 restore_curriculum_state(self.env, state)
             print(f"[INFO] Restored {version} curriculum: {state}")
         # -- Load model
-        resumed_training = self.alg.policy.load_state_dict(loaded_dict["model_state_dict"])
-        if is_ve1 and not load_optimizer:
+        model_state = loaded_dict["model_state_dict"]
+        if vf1_from_ve1:
+            from b2_z1.rsl_rl.utils.vf1_transfer import remap_ve1_to_vf1_state_dict
+
+            model_state = remap_ve1_to_vf1_state_dict(model_state)
+            print(
+                "[INFO] VF1 warm start: remapped VE1 (73D/105D) -> VF1 (74D/112D) "
+                "with damped proportional + bias-folded nominal pose preservation"
+            )
+        resumed_training = self.alg.policy.load_state_dict(model_state)
+        if (is_ve1 or is_vf1) and not load_optimizer:
             from b2_z1.assets.ve1_contract import TRANSFER_MAX_STD
 
-            if os.environ.get("VE1_ZERO_LATERAL_HEAD") == "1":
+            if is_ve1 and os.environ.get("VE1_ZERO_LATERAL_HEAD") == "1":
                 action = self.env.unwrapped.action_manager.get_term("JointPositionAction")
                 lat_indices = [
                     idx for idx, name in enumerate(action._joint_names)
@@ -1019,8 +1086,9 @@ class AMP_OnPolicyRunner:
             self._ve1_pin_locked_std(clamp_max=TRANSFER_MAX_STD)
             std = getattr(self.alg.policy, "std", None)
             if std is not None:
+                tag = "VF1" if is_vf1 else "VE1"
                 print(
-                    f"[INFO] VE1 transfer: clamped policy std <= {TRANSFER_MAX_STD:.2f} "
+                    f"[INFO] {tag} transfer: clamped policy std <= {TRANSFER_MAX_STD:.2f} "
                     f"(mean={std.mean().item():.3f}, max={std.max().item():.3f}, "
                     f"locked_indices={getattr(self, '_ve1_locked_indices', [])})"
                 )

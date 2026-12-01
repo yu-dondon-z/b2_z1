@@ -25,6 +25,7 @@ CURRICULUM_EXPERIMENTS = {
     "b2_z1_vd21_split_velocity_amp",
     "b2_z1_vd22_staged_amp",
     "b2_ar5_ve1_staged_amp",
+    "b2_ar5_vf1_closed_loop_amp",
 }
 
 
@@ -33,14 +34,29 @@ def load_training_checkpoint(runner, env, experiment_name, resume_path=None,
                              vd6_from=None, vd7_from=None, vd8_from=None, vd9_from=None,
                              vd9_warm_start=None, vd10_from=None, vd11_from=None, vd12_from=None, vd13_from=None,
                              vd14_from=None, vd15_from=None, vd16_from=None, vd17_from=None,
-                             vd19_from=None, vd20_from=None, vd21_from=None, vd22_from=None, ve1_from=None):
+                             vd19_from=None, vd20_from=None, vd21_from=None, vd22_from=None,
+                             ve1_from=None, vf1_from=None):
     old_modes = (warm_start, startup_from, vd6_from, vd7_from, vd8_from, vd9_from,
                  vd9_warm_start, vd10_from, vd11_from, vd12_from, vd13_from, vd14_from,
                  vd15_from, vd16_from, legacy_curriculum)
+    if vf1_from is not None and experiment_name != "b2_ar5_vf1_closed_loop_amp":
+        raise ValueError("--vf1-from requires the VF1 experiment")
+    if experiment_name == "b2_ar5_vf1_closed_loop_amp":
+        if (any(value is not None for value in (*old_modes, vd17_from, vd19_from, vd20_from, vd21_from, vd22_from, ve1_from))
+                or (resume_path and vf1_from is not None) or vf1_from == ""):
+            raise ValueError("VF1 accepts fresh start, same-stage --resume, or cross-stage/VE1 warm-start --vf1-from")
+        if resume_path:
+            runner.load(resume_path, load_optimizer=True, restore_curriculum=True)
+            env.reset()
+        elif vf1_from:
+            runner.load(vf1_from, load_optimizer=False, restore_curriculum=False)
+            runner.current_learning_iteration = 0
+            env.reset()
+        return
     if ve1_from is not None and experiment_name != "b2_ar5_ve1_staged_amp":
         raise ValueError("--ve1-from requires the VE1 experiment")
     if experiment_name == "b2_ar5_ve1_staged_amp":
-        if (any(value is not None for value in (*old_modes, vd17_from, vd19_from, vd20_from, vd21_from, vd22_from))
+        if (any(value is not None for value in (*old_modes, vd17_from, vd19_from, vd20_from, vd21_from, vd22_from, vf1_from))
                 or (resume_path and ve1_from is not None) or ve1_from == ""):
             raise ValueError("VE1 accepts fresh start, same-stage --resume, or cross-stage --ve1-from")
         if resume_path:

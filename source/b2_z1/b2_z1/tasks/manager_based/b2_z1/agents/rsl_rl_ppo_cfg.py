@@ -274,3 +274,26 @@ class VE1PPORunnerCfg(PPORunnerCfg):
         symmetry_cfg=VE1LegSymmetryCfg(),
     )
 
+
+@configclass
+class VF1LegSymmetryCfg(RslRlSymmetryCfg):
+    """Left/right leg mirror consistency for VF1 closed-loop 71-D B2 + ROKAE AR5."""
+
+    use_data_augmentation = False
+    use_mirror_loss = True
+    data_augmentation_func = (
+        "b2_z1.tasks.manager_based.b2_z1.mdp.vf1_symmetry:vf1_left_right"
+    )
+    mirror_loss_coeff = 0.2
+    mirror_action_indices: list[int] = [0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13]
+
+
+@configclass
+class VF1PPORunnerCfg(VE1PPORunnerCfg):
+    """Isolated PPO+AMP runner for VF1 closed-loop point-to-line tracking."""
+
+    experiment_name = "b2_ar5_vf1_closed_loop_amp"
+    algorithm = VE1PPORunnerCfg().algorithm.replace(
+        symmetry_cfg=VF1LegSymmetryCfg(),
+    )
+

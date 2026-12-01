@@ -58,4 +58,23 @@ def end_effector_relative_pose(
     return torch.cat([rel_pos, rel_quat], dim=-1)
 
 
+def vf1_ee_line_error(
+    env: ManagerBasedEnv,
+    command_name: str = "ee_target",
+) -> torch.Tensor:
+    """8D closed-loop PI point-to-line observation in gravity-aligned frame H: [e_perp_h*5 (3), t_xy_h (2), I_perp_h*10 (3)]."""
+    cmd = env.command_manager.get_term(command_name)
+    return cmd.line_error_obs.clone()
+
+
+def vf1_privileged_line_state(
+    env: ManagerBasedEnv,
+    command_name: str = "ee_target",
+) -> torch.Tensor:
+    """6D privileged critic observation: [true_e_perp_h (3), tcp_bias_b (3)] in meters."""
+    cmd = env.command_manager.get_term(command_name)
+    return torch.cat((cmd.true_perp_b, cmd.tcp_bias_b), dim=-1)
+
+
+
 
