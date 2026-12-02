@@ -55,7 +55,50 @@
 
 ## 快速开始
 
-### 1. GUI 可视化回放
+### 1. 多阶段训练
+
+`VF3` 支持两种训练入口：**从零按 4 阶段课程逐步训练**（`gait → arm-* → track → 可选 track-rear-fov`），或**从已归档的 `VE1 model_4500.pt` 直接无泄漏迁移至 `track`**（当前归档主权重 `model_4250.pt` 的实际训练路线）。
+
+#### 路线 A：从零分阶段课程训练
+
+```bash
+# Stage 1：基础对角小跑步态与安全高位持枪（从零启动）
+bash scripts/train_vf3.sh gait --run_name vf3_gait
+
+# Stage 2：逐步放开枪尖横向摆动、虚拟偏置与安全离地余量课程
+bash scripts/train_vf3.sh arm-small25 --vf3-from <Stage1_ckpt> --run_name vf3_arm_small25
+bash scripts/train_vf3.sh arm-mid25   --vf3-from <small25_ckpt> --run_name vf3_arm_mid25
+bash scripts/train_vf3.sh arm-full25  --vf3-from <mid25_ckpt>   --run_name vf3_arm_full25
+bash scripts/train_vf3.sh arm-full50  --vf3-from <full25_ckpt>  --run_name vf3_arm_full50
+bash scripts/train_vf3.sh arm-full75  --vf3-from <full50_ckpt>  --run_name vf3_arm_full75
+
+# Stage 3：κ = 1.0 1/m 三弯道 + hold/move/seam 混合闭环追踪
+bash scripts/train_vf3.sh track --vf3-from <full75_ckpt> --run_name vf3_split_track_v1
+
+# Stage 4（可选）：无标记后置 D435i 视野裁剪 + 40–100 ms 延迟专项微调
+bash scripts/train_vf3.sh track-rear-fov --vf3-from <Stage3_ckpt> --run_name vf3_rear_fov_v1
+```
+
+#### 路线 B：从 `VE1` 无泄漏热启动迁移或基于 `VF3` 续训（推荐）
+
+```bash
+# 从 VE1 model_4500.pt 直接无泄漏迁移训练 VF3 Stage 3（产出主权重 model_4250.pt）
+bash scripts/train_vf3.sh track \
+  --vf3-from releases/ve1_track_current/model_4500.pt \
+  --run_name vf3_split_track_v1
+
+# 同阶段断点续训（恢复优化器、AMP 判别器与课程状态）
+bash scripts/train_vf3.sh track --resume \
+  --load_run <run_dir_name> --checkpoint model_2500.pt \
+  --run_name vf3_split_track_v1 --max_iterations 3500
+
+# 基于 VF3 归档权重重置优化器做新一轮微调
+bash scripts/train_vf3.sh track \
+  --vf3-from releases/vf3_split_track_current/model_4250.pt \
+  --run_name vf3_split_track_ft --max_iterations 2000
+```
+
+### 2. GUI 可视化回放
 
 ```bash
 # 回放 VF3 主选权重（1.0 1/m 三弯道实时闭环跟缝）
@@ -69,7 +112,7 @@ bash scripts/play_vf3.sh \
   --checkpoint releases/vf3_split_track_current/model_4250.pt
 ```
 
-### 2. Isaac Sim 200 Hz 确定性评测
+### 3. Isaac Sim 200 Hz 确定性评测
 
 ```bash
 PYTHONPATH="$PWD/source/b2_z1" /home/dong/anaconda3/envs/env_isaaclab/bin/python \
@@ -79,21 +122,7 @@ PYTHONPATH="$PWD/source/b2_z1" /home/dong/anaconda3/envs/env_isaaclab/bin/python
   '--kit_args=--/persistent/isaac/asset_root/cloud=/home/dong/isaacsim_assets/Assets/Isaac/4.5'
 ```
 
-### 3. 训练与续训
-
-```bash
-# 从 VE1 model_4500.pt 无泄漏迁移训练 VF3 双分支 Stage 3
-bash scripts/train_vf3.sh track \
-  --vf3-from releases/ve1_track_current/model_4500.pt \
-  --run_name vf3_split_track_v1
-
-# 从 VF3 归档权重继续微调
-bash scripts/train_vf3.sh track \
-  --vf3-from releases/vf3_split_track_current/model_4250.pt \
-  --run_name vf3_split_track_ft --max_iterations 2000
-```
-
-### 4. 运行单元测试（CPU，无需启动 Isaac Sim）
+### 4. CPU 单元测试（无需启动 Isaac Sim）
 
 ```bash
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /home/dong/anaconda3/envs/env_isaaclab/bin/python \
