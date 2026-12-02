@@ -12,9 +12,10 @@ case "$vf3_stage" in
   arm-full50)     vf3_task=ArmFull50;    vf3_iterations=4000 ;;
   arm-full75)     vf3_task=ArmFull75;    vf3_iterations=4000 ;;
   track)          vf3_task=Track;        vf3_iterations=6000 ;;
+  track-stop)     vf3_task=TrackStop;    vf3_iterations=1500 ;;
   track-rear-fov) vf3_task=TrackRearFov; vf3_iterations=6000 ;;
   *)
-    echo 'Usage: bash scripts/train_vf3.sh {gait|arm-auto|arm-small25|arm-mid25|arm-full25|arm-full50|arm-full75|track|track-rear-fov} [--vf3-from ckpt | --resume ...] [extra options]' >&2
+    echo 'Usage: bash scripts/train_vf3.sh {gait|arm-auto|arm-small25|arm-mid25|arm-full25|arm-full50|arm-full75|track|track-stop|track-rear-fov} [--vf3-from ckpt | --resume ...] [extra options]' >&2
     exit 2 ;;
 esac
 shift

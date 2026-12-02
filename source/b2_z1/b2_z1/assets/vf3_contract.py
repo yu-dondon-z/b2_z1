@@ -48,11 +48,44 @@ ARM_AUTO_GATES: dict[str, float | int | bool] = {
     "downgrade_on_early_termination": True,
 }
 
+# Dynamic startup + deceleration -> four-foot standing -> restart schedule & rewards (track_stop).
+TRACK_STOP_STANDING_ENV_FRACTION = 0.15
+TRACK_STOP_RSI_PROB = 0.25
+TRACK_STOP_SCHEDULE: dict[str, float | list[float]] = {
+    "start_hold_prob": 0.50,
+    "start_hold_range_s": [0.2, 1.2],
+    "start_ramp_range_s": [1.0, 2.5],
+    "stop_cycle_prob": 0.50,
+    "decel_start_range_s": [6.0, 14.0],
+    "decel_duration_range_s": [0.8, 1.8],
+    "hold_duration_range_s": [4.0, 7.0],
+    "accel_duration_range_s": [0.8, 1.5],
+}
+TRACK_STOP_REWARD_PROFILE: dict[str, float] = {
+    "stand_zero_vel_weight": 4.5,
+    "stand_zero_vel_std_mps": 0.035,
+    "stand_zero_vel_yaw_scale": 0.25,
+    "stand_zero_vel_full_lin_speed": 0.05,
+    "stand_zero_vel_zero_lin_speed": 0.16,
+    "stand_four_feet_weight": 4.0,
+    "stand_contact_threshold_n": 20.0,
+    "stand_air_foot_penalty_scale": 1.5,
+    "stand_leg_vel_weight": -1.2,
+    "stand_leg_vel_cap": 25.0,
+    "stand_leg_posture_weight": -1.0,
+    "stand_leg_posture_sym_weight": 1.5,
+    "stand_leg_posture_cap": 4.0,
+}
+
 STAGES = {
     **vf1_contract.STAGES,
     "arm_auto": dict(
         vf1_contract.STAGES["arm_full75"],
         auto_level_keys=list(ARM_AUTO_LEVEL_KEYS),
+    ),
+    "track_stop": dict(
+        vf1_contract.STAGES["track"],
+        standing_env_fraction=TRACK_STOP_STANDING_ENV_FRACTION,
     ),
 }
 
@@ -104,6 +137,15 @@ def stage_profile(stage_key: str) -> dict:
             "levels": [dict(vf1_contract.STAGES[k], level_key=k) for k in ARM_AUTO_LEVEL_KEYS],
             "gates": dict(ARM_AUTO_GATES),
         }
+    elif stage_key == "track_stop":
+        profile = vf1_contract.stage_profile("track")
+        profile["stage_key"] = "track_stop"
+        profile["standing_env_fraction"] = TRACK_STOP_STANDING_ENV_FRACTION
+        profile["reference_state_initialization_prob"] = TRACK_STOP_RSI_PROB
+        profile["track_stop_schedule"] = {
+            k: list(v) if isinstance(v, list) else v for k, v in TRACK_STOP_SCHEDULE.items()
+        }
+        profile["track_stop_rewards"] = dict(TRACK_STOP_REWARD_PROFILE)
     else:
         profile = vf1_contract.stage_profile(stage_key)
     profile["series"] = "VF3"
@@ -196,3 +238,18 @@ def validate_environment(cfg) -> None:
             raise ValueError("VF3 arm_auto requires VF3AutoArmCurveCommand for base_velocity.")
         if cfg.commands.ee_target.class_type.__name__ != "VF3AutoArmLineCommand":
             raise ValueError("VF3 arm_auto requires VF3AutoArmLineCommand for ee_target.")
+    if profile["stage_key"] == "track_stop":
+        if cfg.commands.base_velocity.class_type.__name__ != "VF3TrackStopCurveCommand":
+            raise ValueError("VF3 track_stop requires VF3TrackStopCurveCommand for base_velocity.")
+        if float(cfg.commands.base_velocity.rel_standing_envs) != TRACK_STOP_STANDING_ENV_FRACTION:
+            raise ValueError("VF3 track_stop rel_standing_envs mismatch.")
+        if float(cfg.reference_state_initialization_prob) != TRACK_STOP_RSI_PROB:
+            raise ValueError("VF3 track_stop reference_state_initialization_prob mismatch.")
+        for req_stop_term in (
+            "vf3_stand_zero_vel",
+            "vf3_stand_four_feet",
+            "vf3_stand_leg_vel",
+            "vf3_stand_leg_posture",
+        ):
+            if getattr(cfg.rewards, req_stop_term, None) is None:
+                raise ValueError(f"VF3 track_stop requires standing reward term {req_stop_term!r}.")

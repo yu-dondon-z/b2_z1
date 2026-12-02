@@ -7,7 +7,7 @@ import gymnasium as gym
 
 from . import agents
 
-for _stage in ("Gait", "ArmAuto", "ArmSmall25", "ArmMid25", "ArmFull25", "ArmFull50", "ArmFull75", "Track", "TrackRearFov"):
+for _stage in ("Gait", "ArmAuto", "ArmSmall25", "ArmMid25", "ArmFull25", "ArmFull50", "ArmFull75", "Track", "TrackStop", "TrackRearFov"):
     gym.register(
         id=f"Unitree-b2ar5-VF3-{_stage}",
         entry_point="b2_z1.envs:B2Z1VD10ManagerAMPBasedRLEnv", disable_env_checker=True,

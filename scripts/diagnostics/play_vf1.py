@@ -17,6 +17,7 @@ STAGE_TO_TASK = {
     "arm-full50": "Unitree-b2ar5-VF1-ArmFull50",
     "arm-full75": "Unitree-b2ar5-VF1-ArmFull75",
     "track": "Unitree-b2ar5-VF1-Track",
+    "track-stop": "Unitree-b2ar5-VF3-TrackStop",
     "track-rear-fov": "Unitree-b2ar5-VF1-TrackRearFov",
 }
 EXERCISE_TO_ID = {"hold": 0, "move": 1, "seam": 2}

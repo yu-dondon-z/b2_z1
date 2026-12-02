@@ -60,6 +60,18 @@ from b2_z1.tasks.manager_based.b2_z1.mdp.vf3_arm_curriculum import (
     compute_arm_level_transitions,
     vf3_arm_auto_levels,
 )
+from b2_z1.tasks.manager_based.b2_z1.mdp.vf3_stop_rewards import (
+    low_speed_vel_blend,
+    standing_blend,
+    vf3_stand_four_feet_contact,
+    vf3_stand_leg_joint_vel,
+    vf3_stand_leg_posture,
+    vf3_stand_zero_vel_exp,
+)
+from b2_z1.tasks.manager_based.b2_z1.mdp.vf3_stop_schedule import (
+    compute_start_stop_speed_scale,
+    compute_stop_speed_scale,
+)
 from training_options import load_training_checkpoint
 
 
@@ -481,3 +493,149 @@ def test_vf3_arm_auto_curriculum_term_and_checkpoint_roundtrip():
     env_less, base_less, _ = _make_env(2)
     restore_vd5_curriculum_state(env_less, saved)
     assert torch.equal(base_less.arm_curriculum_levels, torch.tensor([1, 2], dtype=torch.long))
+
+
+def test_vf3_track_stop_contract_and_schedule():
+    profile = vf3_contract.stage_profile("track_stop")
+    assert profile["stage_key"] == "track_stop"
+    assert profile["stage"] == "track"
+    assert profile["standing_env_fraction"] == pytest.approx(0.15)
+    assert profile["reference_state_initialization_prob"] == pytest.approx(0.25)
+    assert profile["track_stop_schedule"]["start_hold_prob"] == pytest.approx(0.50)
+    assert profile["track_stop_schedule"]["stop_cycle_prob"] == pytest.approx(0.50)
+    assert profile["track_stop_rewards"]["stand_zero_vel_weight"] == pytest.approx(4.5)
+    assert profile["track_stop_rewards"]["stand_zero_vel_zero_lin_speed"] == pytest.approx(0.16)
+    assert profile["track_stop_rewards"]["stand_four_feet_weight"] == pytest.approx(4.0)
+    assert profile["track_stop_rewards"]["stand_leg_vel_weight"] == pytest.approx(-1.2)
+
+    # Full unified timeline:
+    # pre-start hold [0.0, 0.5], quintic ramp [0.5, 2.5], cruise [2.5, 8.0],
+    # decel [8.0, 9.0], hold [9.0, 14.0], accel [14.0, 15.0], cruise [15.0, 20.0].
+    times = torch.tensor([0.0, 0.5, 1.5, 2.5, 5.0, 8.0, 8.5, 9.0, 11.5, 14.0, 14.5, 15.0, 20.0])
+    s_hold = torch.full_like(times, 0.5)
+    s_ramp = torch.full_like(times, 2.0)
+    has_cycle = torch.ones_like(times, dtype=torch.bool)
+    d_start = torch.full_like(times, 8.0)
+    d_dur = torch.full_like(times, 1.0)
+    h_dur = torch.full_like(times, 5.0)
+    a_dur = torch.full_like(times, 1.0)
+
+    scales = compute_start_stop_speed_scale(times, s_hold, s_ramp, has_cycle, d_start, d_dur, h_dur, a_dur)
+    assert scales[0].item() == pytest.approx(0.0)
+    assert scales[1].item() == pytest.approx(0.0)
+    assert scales[2].item() == pytest.approx(0.5)
+    assert scales[3].item() == pytest.approx(1.0)
+    assert scales[4].item() == pytest.approx(1.0)
+    assert scales[5].item() == pytest.approx(1.0)
+    assert scales[6].item() == pytest.approx(0.5)
+    assert scales[7].item() == pytest.approx(0.0)
+    assert scales[8].item() == pytest.approx(0.0)
+    assert scales[9].item() == pytest.approx(0.0)
+    assert scales[10].item() == pytest.approx(0.5)
+    assert scales[11].item() == pytest.approx(1.0)
+    assert scales[12].item() == pytest.approx(1.0)
+
+    # Disabled mid-episode cycle stays strictly 1.0 in stop envelope.
+    scales_off = compute_stop_speed_scale(times, torch.zeros_like(has_cycle), d_start, d_dur, h_dur, a_dur)
+    assert torch.equal(scales_off, torch.ones_like(times))
+
+
+def test_vf3_track_stop_rewards_strict_moving_zero_and_standing_behavior():
+    # 6 envs:
+    # 0: normal cruise (vx=0.20, wz=0.0) -> ALL 4 standing/low-speed rewards MUST be 0.0
+    # 1: turning fast in place (vx=0.0, wz=0.26 >= 0.25) -> ALL 4 rewards MUST be 0.0
+    # 2: low-speed startup/decel transition (vx=0.105, exact midpoint of [0.05, 0.16])
+    #    -> standing_blend == 0.0 (no 4-foot conflict!), low_speed_vel_blend == 0.5
+    # 3: slow ramp (vx=0.035) -> standing_blend == 0.5, low_speed_vel_blend == 1.0
+    # 4: full stop, perfect 4-foot symmetric still stand
+    # 5: full stop, still trotting forward (vx=0.20, 2 feet up, high leg_qd, split stride)
+    cmds = torch.tensor([
+        [0.20, 0.0, 0.0],
+        [0.00, 0.0, 0.26],
+        [0.105, 0.0, 0.0],
+        [0.035, 0.0, 0.0],
+        [0.00, 0.0, 0.0],
+        [0.00, 0.0, 0.0],
+    ])
+    lin_vel = torch.tensor([
+        [0.20, 0.0, 0.0],
+        [0.00, 0.0, 0.0],
+        [0.105, 0.0, 0.0],
+        [0.035, 0.0, 0.0],
+        [0.00, 0.0, 0.0],
+        [0.20, 0.0, 0.0],
+    ])
+    ang_vel = torch.zeros(6, 3)
+    q_def = torch.tensor([0.1, 0.8, -1.5, -0.1, 0.8, -1.5, 0.1, 1.0, -1.5, -0.1, 1.0, -1.5]).unsqueeze(0).expand(6, 12)
+    q_pos = q_def.clone()
+    q_pos[5, 1] = 1.2
+    q_pos[5, 4] = 0.4
+    q_pos[5, 0] = 0.2
+    q_pos[5, 3] = 0.2
+    q_vel = torch.zeros(6, 12)
+    q_vel[5] = 2.0
+
+    forces = torch.zeros(6, 4, 3)
+    forces[:5, :, 2] = 200.0
+    forces[5, 0, 2] = 200.0
+    forces[5, 3, 2] = 200.0
+
+    robot = types.SimpleNamespace(
+        data=types.SimpleNamespace(
+            root_lin_vel_b=lin_vel,
+            root_ang_vel_b=ang_vel,
+            joint_pos=q_pos,
+            default_joint_pos=q_def,
+            joint_vel=q_vel,
+        )
+    )
+    sensor = types.SimpleNamespace(data=types.SimpleNamespace(net_forces_w=forces))
+
+    class FakeScene(dict):
+        def __init__(self, items, sensors):
+            super().__init__(items)
+            self.sensors = sensors
+
+    env = types.SimpleNamespace(
+        command_manager=types.SimpleNamespace(get_command=lambda name: cmds),
+        scene=FakeScene({"robot": robot}, {"contact_forces": sensor}),
+    )
+    asset_cfg = types.SimpleNamespace(name="robot", joint_ids=list(range(12)))
+    sensor_cfg = types.SimpleNamespace(name="contact_forces", body_ids=[0, 1, 2, 3])
+
+    blend = standing_blend(env)
+    low_blend = low_speed_vel_blend(env)
+    assert blend.tolist() == pytest.approx([0.0, 0.0, 0.0, 0.5, 1.0, 1.0])
+    assert low_blend.tolist() == pytest.approx([0.0, 0.0, 0.5, 1.0, 1.0, 1.0])
+
+    r_vel = vf3_stand_zero_vel_exp(env, asset_cfg, std=0.04)
+    r_feet = vf3_stand_four_feet_contact(env, sensor_cfg, contact_threshold_n=20.0)
+    r_qd = vf3_stand_leg_joint_vel(env, asset_cfg, cost_cap=25.0)
+    r_pose = vf3_stand_leg_posture(env, asset_cfg, symmetry_weight=1.0, cost_cap=4.0)
+
+    # Envs 0 & 1 (normal 0.20 m/s cruise / fast turn): strictly 0 across all 4 terms.
+    for term in (r_vel, r_feet, r_qd, r_pose):
+        assert term[0].item() == 0.0
+        assert term[1].item() == 0.0
+
+    # Env 2 (low-speed startup/decel at 0.105 m/s): 0.5 velocity precision reward, 0.0 stance penalties.
+    assert r_vel[2].item() == pytest.approx(0.5)
+    assert r_feet[2].item() == 0.0
+    assert r_qd[2].item() == 0.0
+    assert r_pose[2].item() == 0.0
+
+    # Env 3 (slow ramp at 0.035 m/s): full velocity kernel + 0.5 four-foot blend.
+    assert r_vel[3].item() == pytest.approx(1.0)
+    assert r_feet[3].item() == pytest.approx(0.5)
+
+    # Env 4 (perfect still 4-foot symmetric stand): max positive rewards, zero penalties.
+    assert r_vel[4].item() == pytest.approx(1.0)
+    assert r_feet[4].item() == pytest.approx(1.0)
+    assert r_qd[4].item() == pytest.approx(0.0)
+    assert r_pose[4].item() == pytest.approx(0.0)
+
+    # Env 5 (still trotting at cmd=0): near-zero vel reward, negative air-foot penalty (-0.75), capped leg_qd=25, high posture/sym cost.
+    assert r_vel[5].item() < 1e-6
+    assert r_feet[5].item() == pytest.approx(-0.75)
+    assert r_qd[5].item() == pytest.approx(25.0)
+    assert r_pose[5].item() > 1.0
