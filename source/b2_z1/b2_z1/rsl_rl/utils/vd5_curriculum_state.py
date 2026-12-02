@@ -11,6 +11,13 @@ def _command(env):
     return env.unwrapped.command_manager.get_term("ee_target")
 
 
+def _base_command(env):
+    try:
+        return env.unwrapped.command_manager.get_term("base_velocity")
+    except (KeyError, AttributeError):
+        return None
+
+
 def _startup_profile(env):
     env = env.unwrapped
     duration = float(getattr(_command(env).cfg, "vd5_startup_duration_s", 0.0))
@@ -56,6 +63,10 @@ def capture_vd5_curriculum_state(env):
     profile = _startup_profile(env)
     if profile is not None:
         state["startup_profile"] = profile
+    base_cmd = _base_command(env)
+    arm_levels = getattr(base_cmd, "arm_curriculum_levels", None) if base_cmd is not None else None
+    if arm_levels is not None:
+        state["vf3_arm_curriculum_levels"] = [int(v) for v in arm_levels.detach().cpu().tolist()]
     return state
 
 
@@ -84,3 +95,18 @@ def restore_vd5_curriculum_state(env, state, *, allow_startup_migration=False):
     restore_curriculum_state(env, state.get("common_curriculum"))
     command._vd5_ground_blend = blend
     command._vd5_last_ground_curriculum_step = int(env.common_step_counter)
+    saved_arm_levels = state.get("vf3_arm_curriculum_levels")
+    base_cmd = _base_command(env)
+    arm_levels = getattr(base_cmd, "arm_curriculum_levels", None) if base_cmd is not None else None
+    if saved_arm_levels is not None and arm_levels is not None:
+        import torch
+
+        if not isinstance(saved_arm_levels, list) or not saved_arm_levels:
+            raise ValueError("Invalid vf3_arm_curriculum_levels in curriculum state.")
+        max_lv = int(base_cmd.arm_level_table.num_levels) - 1
+        src = torch.tensor(saved_arm_levels, dtype=torch.long, device=arm_levels.device).clamp(0, max_lv)
+        if src.numel() == arm_levels.numel():
+            arm_levels.copy_(src)
+        else:
+            reps = (arm_levels.numel() + src.numel() - 1) // src.numel()
+            arm_levels.copy_(src.repeat(reps)[: arm_levels.numel()])

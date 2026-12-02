@@ -45,12 +45,21 @@ from b2_z1.rsl_rl.modules.amp_split_actor_critic import (
     VF3_LEG_ACTION_INDICES,
     VF3_LEG_OBS_INDICES,
 )
+from b2_z1.rsl_rl.utils.vd5_curriculum_state import (
+    capture_vd5_curriculum_state,
+    restore_vd5_curriculum_state,
+)
 from b2_z1.rsl_rl.utils.vf1_transfer import (
     DEFAULT_TRANSFER_FEEDBACK_GAIN,
     remap_ve1_to_vf3_split_state_dict,
 )
 from b2_z1.tasks.manager_based.b2_z1.mdp.ve1_symmetry import JOINT_NAMES
 from b2_z1.tasks.manager_based.b2_z1.mdp.vf1_symmetry import vf1_left_right
+from b2_z1.tasks.manager_based.b2_z1.mdp.vf3_arm_curriculum import (
+    VF3ArmLevelTable,
+    compute_arm_level_transitions,
+    vf3_arm_auto_levels,
+)
 from training_options import load_training_checkpoint
 
 
@@ -283,3 +292,192 @@ def test_vf3_training_options_checkpoint_modes():
         load_training_checkpoint(FakeRunner(), FakeEnv(), exp, vf1_from="a.pt")
     with pytest.raises(ValueError):
         load_training_checkpoint(FakeRunner(), FakeEnv(), vf1_contract.EXPERIMENT, vf3_from="a.pt")
+
+
+def test_vf3_arm_auto_contract_and_level_table():
+    profile = vf3_contract.stage_profile("arm_auto")
+    auto_cfg = profile["arm_auto_curriculum"]
+    assert auto_cfg["enabled"] is True
+    assert tuple(auto_cfg["level_keys"]) == vf3_contract.ARM_AUTO_LEVEL_KEYS
+    assert len(auto_cfg["levels"]) == 5
+
+    # Every level keeps physical welding-rod clearance >= 5 mm.
+    for spec in auto_cfg["levels"]:
+        assert spec["hold_clearance_range_m"][0] >= 0.005
+        assert spec["seam_clearance_range_m"][0] >= 0.005
+
+    table = VF3ArmLevelTable(auto_cfg["levels"], device="cpu")
+    assert table.num_levels == 5
+    assert table.max_fifo_len == 3
+    assert torch.allclose(table.move_prob, torch.tensor([0.25, 0.25, 0.25, 0.50, 0.75]))
+    assert torch.allclose(table.lat_amp_lo, torch.tensor([0.005, 0.010, 0.020, 0.020, 0.020]))
+    assert torch.allclose(table.lat_amp_hi, torch.tensor([0.015, 0.030, 0.060, 0.060, 0.060]))
+    assert torch.allclose(table.bias_x_max, torch.tensor([0.015, 0.025, 0.035, 0.035, 0.035]))
+    assert torch.allclose(table.bias_y_max, torch.tensor([0.015, 0.030, 0.050, 0.050, 0.050]))
+    assert torch.equal(table.sensor_stride, torch.tensor([1, 1, 2, 2, 2], dtype=torch.long))
+    assert torch.equal(table.lat_min, torch.tensor([0, 0, 0, 0, 0], dtype=torch.long))
+    assert torch.equal(table.lat_max, torch.tensor([0, 1, 2, 2, 2], dtype=torch.long))
+    assert torch.allclose(table.pos_noise_std, torch.tensor([0.001, 0.002, 0.003, 0.003, 0.003]))
+    assert torch.allclose(table.tan_noise_std, torch.tensor([0.01, 0.015, 0.02, 0.02, 0.02]))
+    assert torch.allclose(table.dropout_prob, torch.tensor([0.0, 0.0, 0.02, 0.02, 0.02]))
+
+
+def test_vf3_arm_auto_level_transitions():
+    # 10 envs covering:
+    # 0: initial reset (ep_steps=0) -> unchanged
+    # 1: clean timeout passing all gates at lv 0 -> 1
+    # 2: clean timeout passing all gates at lv 4 -> clamped at 4
+    # 3: clean timeout failing lateral gate (12.5 mm) -> unchanged (2)
+    # 4: clean timeout failing Z gate (15.5 mm) -> unchanged (2)
+    # 5: clean timeout failing inclination gate (0.09 rad) -> unchanged (2)
+    # 6: clean timeout with tool contact -> unchanged (2)
+    # 7: clean timeout with too few steady samples (49 < 50) -> unchanged (2)
+    # 8: early termination at lv 3 -> demotes to 2
+    # 9: early termination at lv 0 -> clamped at 0
+    levels = torch.tensor([2, 0, 4, 2, 2, 2, 2, 2, 3, 0], dtype=torch.long)
+    ep_steps = torch.tensor([0, 600, 600, 600, 600, 600, 600, 100, 180, 120], dtype=torch.long)
+    timed_out = torch.tensor([True, True, True, True, True, True, True, True, False, False])
+    terminated = torch.tensor([False, False, False, False, False, False, False, False, True, True])
+    steady_count = torch.tensor([200, 400, 400, 400, 400, 400, 400, 49, 100, 50], dtype=torch.long)
+    mean_lat = torch.tensor([0.003, 0.008, 0.009, 0.0125, 0.008, 0.008, 0.008, 0.005, 0.005, 0.005])
+    mean_z = torch.tensor([0.004, 0.009, 0.010, 0.009, 0.0155, 0.009, 0.009, 0.005, 0.005, 0.005])
+    mean_incl = torch.tensor([0.02, 0.04, 0.05, 0.04, 0.04, 0.09, 0.04, 0.04, 0.04, 0.04])
+    tool_hit = torch.tensor([False, False, False, False, False, False, True, False, False, False])
+
+    new_lv, promoted, demoted = compute_arm_level_transitions(
+        levels,
+        num_levels=5,
+        ep_steps=ep_steps,
+        timed_out=timed_out,
+        terminated=terminated,
+        steady_count=steady_count,
+        mean_lat_m=mean_lat,
+        mean_z_m=mean_z,
+        mean_incl_rad=mean_incl,
+        tool_contact_any=tool_hit,
+    )
+    assert torch.equal(new_lv, torch.tensor([2, 1, 4, 2, 2, 2, 2, 2, 2, 0], dtype=torch.long))
+    assert torch.equal(promoted, torch.tensor([False, True, False, False, False, False, False, False, False, False]))
+    assert torch.equal(demoted, torch.tensor([False, False, False, False, False, False, False, False, True, False]))
+
+    # With downgrade_on_early_termination=False, early terminations stay unchanged.
+    new_lv_nodown, _, demoted_nodown = compute_arm_level_transitions(
+        levels,
+        num_levels=5,
+        ep_steps=ep_steps,
+        timed_out=timed_out,
+        terminated=terminated,
+        steady_count=steady_count,
+        mean_lat_m=mean_lat,
+        mean_z_m=mean_z,
+        mean_incl_rad=mean_incl,
+        tool_contact_any=tool_hit,
+        downgrade_on_early_termination=False,
+    )
+    assert int(new_lv_nodown[8].item()) == 3
+    assert not demoted_nodown.any()
+
+
+def test_vf3_arm_auto_curriculum_term_and_checkpoint_roundtrip():
+    profile = vf3_contract.stage_profile("arm_auto")
+    table = VF3ArmLevelTable(profile["arm_auto_curriculum"]["levels"], device="cpu")
+
+    class FakeBaseCmd:
+        def __init__(self, n: int):
+            self.arm_level_table = table
+            self.arm_curriculum_levels = torch.zeros(n, dtype=torch.long)
+            self.cfg = types.SimpleNamespace(
+                vd5_startup_duration_s=0.0,
+                trajectory_curve_offset_scale=0.0,
+                limit_trajectory_curve_offset_scale=1.0,
+            )
+            self._last_curve_curriculum_step = 0
+
+    class FakeEECmd:
+        def __init__(self, n: int):
+            self._auto_steady_count = torch.zeros(n, dtype=torch.long)
+            self._auto_lat_sum = torch.zeros(n, dtype=torch.float32)
+            self._auto_z_sum = torch.zeros(n, dtype=torch.float32)
+            self._auto_incl_sum = torch.zeros(n, dtype=torch.float32)
+            self._auto_tool_hit = torch.zeros(n, dtype=torch.bool)
+            self._vd5_ground_blend = 1.0
+            self._vd5_last_ground_curriculum_step = 0
+            self._last_pos_curriculum_step = 0
+            axis_ranges = {k: [-1.0, 1.0] for k in ("pos_x", "pos_y", "pos_z", "roll", "pitch", "yaw")}
+            self.cfg = types.SimpleNamespace(
+                vd5_startup_duration_s=0.0,
+                vd5_ground_transition_steps=0,
+                vd5_seam_trailing_distance=0.55,
+                ranges=types.SimpleNamespace(**axis_ranges),
+                limit_ranges=types.SimpleNamespace(**axis_ranges),
+            )
+
+        def reset_auto_accumulators(self, ids: torch.Tensor) -> None:
+            self._auto_steady_count[ids] = 0
+            self._auto_lat_sum[ids] = 0.0
+            self._auto_z_sum[ids] = 0.0
+            self._auto_incl_sum[ids] = 0.0
+            self._auto_tool_hit[ids] = False
+
+    def _make_env(n: int):
+        base_cmd = FakeBaseCmd(n)
+        ee_cmd = FakeEECmd(n)
+        terms = {"base_velocity": base_cmd, "ee_target": ee_cmd}
+
+        class FakeCmdMgr:
+            def get_term(self, name):
+                return terms[name]
+
+        env = types.SimpleNamespace(
+            num_envs=n,
+            device=torch.device("cpu"),
+            common_step_counter=100,
+            episode_length_buf=torch.zeros(n, dtype=torch.long),
+            termination_manager=types.SimpleNamespace(
+                time_outs=torch.zeros(n, dtype=torch.bool),
+                terminated=torch.zeros(n, dtype=torch.bool),
+            ),
+            command_manager=FakeCmdMgr(),
+            reward_manager=types.SimpleNamespace(_term_cfgs=[]),
+            cfg=types.SimpleNamespace(),
+        )
+        env.unwrapped = env
+        return env, base_cmd, ee_cmd
+
+    env, base_cmd, ee_cmd = _make_env(4)
+    base_cmd.arm_curriculum_levels[:] = torch.tensor([0, 3, 4, 1], dtype=torch.long)
+    env.episode_length_buf[:] = torch.tensor([600, 150, 600, 200], dtype=torch.long)
+    env.termination_manager.time_outs[:] = torch.tensor([True, False, True, False])
+    env.termination_manager.terminated[:] = torch.tensor([False, True, False, False])
+
+    # Env 0: clean pass (0 -> 1); Env 1: early termination (3 -> 2); Env 2: clean pass at max (4 -> 4);
+    # Env 3: NOT in reset env_ids -> stays at 1 and keeps its accumulators untouched!
+    ee_cmd._auto_steady_count[:] = torch.tensor([400, 100, 400, 80], dtype=torch.long)
+    ee_cmd._auto_lat_sum[:] = torch.tensor([400 * 0.006, 100 * 0.005, 400 * 0.007, 80 * 0.005])
+    ee_cmd._auto_z_sum[:] = torch.tensor([400 * 0.008, 100 * 0.005, 400 * 0.008, 80 * 0.005])
+    ee_cmd._auto_incl_sum[:] = torch.tensor([400 * 0.03, 100 * 0.03, 400 * 0.03, 80 * 0.03])
+
+    metrics = vf3_arm_auto_levels(env, torch.tensor([0, 1, 2], dtype=torch.long))
+    assert torch.equal(base_cmd.arm_curriculum_levels, torch.tensor([1, 2, 4, 1], dtype=torch.long))
+    assert metrics["mean_level"] == pytest.approx(2.0)
+    assert metrics["min_level"] == pytest.approx(1.0)
+    assert metrics["max_level"] == pytest.approx(4.0)
+    assert metrics["max_level_frac"] == pytest.approx(0.25)
+    # Reset envs cleared; untouched env 3 preserved.
+    assert torch.equal(ee_cmd._auto_steady_count, torch.tensor([0, 0, 0, 80], dtype=torch.long))
+
+    # Checkpoint capture & restore round-trip (same num_envs and resized num_envs).
+    saved = capture_vd5_curriculum_state(env)
+    assert saved["vf3_arm_curriculum_levels"] == [1, 2, 4, 1]
+
+    env_same, base_same, _ = _make_env(4)
+    restore_vd5_curriculum_state(env_same, saved)
+    assert torch.equal(base_same.arm_curriculum_levels, torch.tensor([1, 2, 4, 1], dtype=torch.long))
+
+    env_more, base_more, _ = _make_env(6)
+    restore_vd5_curriculum_state(env_more, saved)
+    assert torch.equal(base_more.arm_curriculum_levels, torch.tensor([1, 2, 4, 1, 1, 2], dtype=torch.long))
+
+    env_less, base_less, _ = _make_env(2)
+    restore_vd5_curriculum_state(env_less, saved)
+    assert torch.equal(base_less.arm_curriculum_levels, torch.tensor([1, 2], dtype=torch.long))

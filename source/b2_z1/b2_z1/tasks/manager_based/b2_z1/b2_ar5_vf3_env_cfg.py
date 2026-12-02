@@ -1,9 +1,11 @@
 """Isolated VF3 decoupled leg/arm closed-loop staged environments for Unitree B2 + ROKAE AR5."""
 from __future__ import annotations
 
+from isaaclab.managers import CurriculumTermCfg as CurrTerm
 from isaaclab.utils import configclass
 
 from b2_z1.assets.vf3_contract import (
+    ARM_AUTO_GATES,
     BASE_ANG_VEL_XY_WEIGHT,
     BASE_HEIGHT_WEIGHT,
     BASE_LIN_VEL_Z_WEIGHT,
@@ -18,12 +20,15 @@ from b2_z1.assets.vf3_contract import (
 
 from .b2_ar5_vf1_env_cfg import _configure_vf1
 from .b2_z1_vd22_env_cfg import B2Z1VD22GaitEnvCfg
+from .mdp.commands.vf3_auto_arm_command import VF3AutoArmCurveCommand, VF3AutoArmLineCommand
+from .mdp.vf3_arm_curriculum import vf3_arm_auto_levels
 
 
 def _configure_vf3(cfg, stage_key: str) -> None:
     # 1. Reuse VF1/VF2's verified 74-D PI closed-loop observations, decoupled point-to-line
     # rewards, stability-gated fine tracking, and 19-DOF B2 + AR5 geometry/gait setup.
-    _configure_vf1(cfg, stage_key)
+    base_stage_key = "arm_full75" if stage_key == "arm_auto" else stage_key
+    _configure_vf1(cfg, base_stage_key)
 
     # 2. Install isolated VF3 stage, speed, and geometry contracts (clear VF1/VE1 markers).
     p = cfg.vf3_stage_profile = vf3_stage_profile(stage_key)
@@ -54,6 +59,21 @@ def _configure_vf3(cfg, stage_key: str) -> None:
             "restitution_range": FOOT_RESTITUTION_RANGE,
         },
     )
+
+    # 5. For `arm_auto`, install per-environment terrain-style automatic Stage 2 curriculum.
+    if stage_key == "arm_auto":
+        cfg.commands.base_velocity.class_type = VF3AutoArmCurveCommand
+        cfg.commands.ee_target.class_type = VF3AutoArmLineCommand
+        cfg.curriculum.vf3_arm_levels = CurrTerm(
+            func=vf3_arm_auto_levels,
+            params={
+                "max_lat_err_m": float(ARM_AUTO_GATES["max_lat_err_m"]),
+                "max_z_err_m": float(ARM_AUTO_GATES["max_z_err_m"]),
+                "max_inclination_rad": float(ARM_AUTO_GATES["max_inclination_rad"]),
+                "min_eval_steps": int(ARM_AUTO_GATES["min_eval_steps"]),
+                "downgrade_on_early_termination": bool(ARM_AUTO_GATES["downgrade_on_early_termination"]),
+            },
+        )
 
 
 @configclass
@@ -99,6 +119,11 @@ class B2AR5VF3ArmFull50EnvCfg(B2AR5VF3BaseEnvCfg):
 @configclass
 class B2AR5VF3ArmFull75EnvCfg(B2AR5VF3BaseEnvCfg):
     _vf3_stage_key: str = "arm_full75"
+
+
+@configclass
+class B2AR5VF3ArmAutoEnvCfg(B2AR5VF3BaseEnvCfg):
+    _vf3_stage_key: str = "arm_auto"
 
 
 @configclass

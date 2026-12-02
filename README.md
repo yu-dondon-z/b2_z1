@@ -20,6 +20,9 @@
    - 在保持对角小跑与倾角稳定门控的前提下，收紧 `base_linear_velocity`（`-18.0 → -24.0`）、`base_angular_velocity`（`-1.2 → -1.8`）、`base_tilt`（`-3.0 → -4.5`）与 `ve1_base_height`（`-2.0 → -3.0`）。
 4. **继承 `VF2` 已验证的 8 维点到直线闭环控制（P+I 反馈）**：
    - 重力对齐水平机身系 `H`（去俯仰/横滚，仅留航向）+ 有界漏积分 $I_t = \mathrm{clip}(0.98 I_{t-1} + \Delta t \cdot e_{\perp,t}^H, \pm 0.08)$ + 非对称 112 维 Critic + AMP 43 维纯腿部步态判别器。
+5. **Stage 2 每环境自动难度课程（`arm-auto`，对齐 Isaac Lab 地形课程机制）**：
+   - 将原 Stage 2 的 5 个人工子阶段（`arm-small25 → arm-mid25 → arm-full25 → arm-full50 → arm-full75`）合并为单个任务 `Unitree-b2ar5-VF3-ArmAuto`。每个并行环境独立维护整数等级 `level ∈ {0, 1, 2, 3, 4}`，按各自等级采样横摆概率（`25% → 75%`）、摆幅（`5–15 mm → 20–60 mm`）、虚拟 TCP 偏置（`±15 mm → ±50 mm`）、离地余量（`25–50 mm → 10–65 mm`，始终 `≥ 5 mm`）以及视觉降频/延迟/噪声。
+   - **逐回合自动升/降级判定**：每回合结束重置时自动评估 3 s 预热后的稳态表现——正常跑满且稳态步数 `≥ 50`、平均横向误差 `≤ 12 mm`、平均高度误差 `≤ 15 mm`、机身平均倾角 `≤ 0.08 rad` 且全程 `0` 焊枪触地则该环境等级 `+1`；若发生提前终止（倒地/触地/超限）则等级 `-1`。训练过程在 TensorBoard `Curriculum/vf3_arm_levels/*` 实时记录，并随 `--resume` 完整保存与恢复各环境等级。
 
 ---
 
@@ -57,7 +60,7 @@
 
 ### 1. 多阶段训练
 
-`VF3` 支持两种训练入口：**从零按 4 阶段课程逐步训练**（`gait → arm-* → track → 可选 track-rear-fov`），或**从已归档的 `VE1 model_4500.pt` 直接无泄漏迁移至 `track`**（当前归档主权重 `model_4250.pt` 的实际训练路线）。
+`VF3` 支持两种训练入口：**从零按分阶段课程训练**（`gait → arm-auto → track → 可选 track-rear-fov`），或**从已归档的 `VE1 model_4500.pt` 直接无泄漏迁移至 `track`**（当前归档主权重 `model_4250.pt` 的实际训练路线）。
 
 #### 路线 A：从零分阶段课程训练
 
@@ -65,19 +68,17 @@
 # Stage 1：基础对角小跑步态与安全高位持枪（从零启动）
 bash scripts/train_vf3.sh gait --run_name vf3_gait
 
-# Stage 2：逐步放开枪尖横向摆动、虚拟偏置与安全离地余量课程
-bash scripts/train_vf3.sh arm-small25 --vf3-from <Stage1_ckpt> --run_name vf3_arm_small25
-bash scripts/train_vf3.sh arm-mid25   --vf3-from <small25_ckpt> --run_name vf3_arm_mid25
-bash scripts/train_vf3.sh arm-full25  --vf3-from <mid25_ckpt>   --run_name vf3_arm_full25
-bash scripts/train_vf3.sh arm-full50  --vf3-from <full25_ckpt>  --run_name vf3_arm_full50
-bash scripts/train_vf3.sh arm-full75  --vf3-from <full50_ckpt>  --run_name vf3_arm_full75
+# Stage 2：每环境自动难度课程（单次运行，按各环境表现自动在 Level 0..4 间升级/降级）
+bash scripts/train_vf3.sh arm-auto --vf3-from <Stage1_ckpt> --run_name vf3_arm_auto
 
 # Stage 3：κ = 1.0 1/m 三弯道 + hold/move/seam 混合闭环追踪
-bash scripts/train_vf3.sh track --vf3-from <full75_ckpt> --run_name vf3_split_track_v1
+bash scripts/train_vf3.sh track --vf3-from <Stage2_ckpt> --run_name vf3_split_track_v1
 
 # Stage 4（可选）：无标记后置 D435i 视野裁剪 + 40–100 ms 延迟专项微调
 bash scripts/train_vf3.sh track-rear-fov --vf3-from <Stage3_ckpt> --run_name vf3_rear_fov_v1
 ```
+
+> **Stage 2 自动升级监控与兼容说明**：在 TensorBoard 中观察 `Curriculum/vf3_arm_levels/mean_level`（升至接近 `4.0` 且 `max_level_frac` 稳定在高位后即可进入 Stage 3）；若中断可使用 `--resume` 原样恢复每个环境的当前等级。原有的 5 个手动子阶段（`arm-small25` / `arm-mid25` / `arm-full25` / `arm-full50` / `arm-full75`）同样完整保留，便于单级排查。
 
 #### 路线 B：从 `VE1` 无泄漏热启动迁移或基于 `VF3` 续训（推荐）
 
@@ -135,6 +136,7 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /home/dong/anaconda3/envs/env_isaaclab/bin/pyth
 
 - **VF3 双分支解耦网络与迁移**：[`amp_split_actor_critic.py`](source/b2_z1/b2_z1/rsl_rl/modules/amp_split_actor_critic.py) · [`vf1_transfer.py`](source/b2_z1/b2_z1/rsl_rl/utils/vf1_transfer.py) · [`amp_on_policy_runner.py`](source/b2_z1/b2_z1/rsl_rl/runners/amp_on_policy_runner.py)
 - **VF3 契约、环境与 PPO 配置**：[`vf3_contract.py`](source/b2_z1/b2_z1/assets/vf3_contract.py) · [`b2_ar5_vf3_env_cfg.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/b2_ar5_vf3_env_cfg.py) · [`rsl_rl_ppo_cfg.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/agents/rsl_rl_ppo_cfg.py)
+- **VF3 Stage 2 自动难度课程与断点恢复**：[`vf3_arm_curriculum.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/vf3_arm_curriculum.py) · [`vf3_auto_arm_command.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/commands/vf3_auto_arm_command.py) · [`vd5_curriculum_state.py`](source/b2_z1/b2_z1/rsl_rl/utils/vd5_curriculum_state.py)
 - **点到直线闭环（P+I 反馈）观测与奖励（复用于 VF2/VF3）**：[`vf1_contract.py`](source/b2_z1/b2_z1/assets/vf1_contract.py) · [`vf1_line_geometry.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/commands/vf1_line_geometry.py) · [`vf1_line_command.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/commands/vf1_line_command.py) · [`vf1_rewards.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/vf1_rewards.py) · [`vf1_symmetry.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/vf1_symmetry.py)
 - **训练、回放、评测与测试脚本**：[`scripts/train_vf3.sh`](scripts/train_vf3.sh) · [`scripts/play_vf3.sh`](scripts/play_vf3.sh) · [`scripts/diagnostics/play_vf1.py`](scripts/diagnostics/play_vf1.py) · [`scripts/diagnostics/eval_vf1_track.py`](scripts/diagnostics/eval_vf1_track.py) · [`tests/test_vf3_split_closed_loop.py`](tests/test_vf3_split_closed_loop.py)
 - **架构图与历史基线归档**：[`docs/vf3_architecture_overview.png`](docs/vf3_architecture_overview.png) · [`docs/vf1_training_method.png`](docs/vf1_training_method.png) · [`releases/vf2_rear_fov_current/README.md`](releases/vf2_rear_fov_current/README.md) · [`releases/ve1_track_current/README.md`](releases/ve1_track_current/README.md)

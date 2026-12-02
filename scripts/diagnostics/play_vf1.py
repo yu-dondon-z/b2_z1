@@ -10,6 +10,7 @@ from isaaclab.app import AppLauncher
 
 STAGE_TO_TASK = {
     "gait": "Unitree-b2ar5-VF1-Gait",
+    "arm-auto": "Unitree-b2ar5-VF3-ArmAuto",
     "arm-small25": "Unitree-b2ar5-VF1-ArmSmall25",
     "arm-mid25": "Unitree-b2ar5-VF1-ArmMid25",
     "arm-full25": "Unitree-b2ar5-VF1-ArmFull25",

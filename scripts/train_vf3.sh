@@ -5,6 +5,7 @@ vf3_stage="${1:-}"
 vf3_run_stem="${vf3_stage//-/_}"
 case "$vf3_stage" in
   gait)           vf3_task=Gait;         vf3_iterations=6000 ;;
+  arm-auto)       vf3_task=ArmAuto;      vf3_iterations=8000 ;;
   arm-small25)    vf3_task=ArmSmall25;   vf3_iterations=3000 ;;
   arm-mid25)      vf3_task=ArmMid25;     vf3_iterations=3000 ;;
   arm-full25)     vf3_task=ArmFull25;    vf3_iterations=4000 ;;
@@ -13,7 +14,7 @@ case "$vf3_stage" in
   track)          vf3_task=Track;        vf3_iterations=6000 ;;
   track-rear-fov) vf3_task=TrackRearFov; vf3_iterations=6000 ;;
   *)
-    echo 'Usage: bash scripts/train_vf3.sh {gait|arm-small25|arm-mid25|arm-full25|arm-full50|arm-full75|track|track-rear-fov} [--vf3-from ckpt | --resume ...] [extra options]' >&2
+    echo 'Usage: bash scripts/train_vf3.sh {gait|arm-auto|arm-small25|arm-mid25|arm-full25|arm-full50|arm-full75|track|track-rear-fov} [--vf3-from ckpt | --resume ...] [extra options]' >&2
     exit 2 ;;
 esac
 shift
