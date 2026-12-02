@@ -1,6 +1,6 @@
-# Unitree B2 + ROKAE AR5（VF3）腿臂双分支解耦 PI 点到直线闭环焊缝追踪
+# Unitree B2 + ROKAE AR5（VF3）腿臂双分支解耦点到直线闭环焊缝追踪（P+I 反馈）
 
-本分支（`VF3`，隔离训练命名空间 `b2_ar5_vf3_split_closed_loop_amp`）在 `VF2` 8 维 PI 点到直线闭环控制基础上，针对跨仿真器（Isaac Sim PhysX → MuJoCo）部署中暴露的**机身点头/顿挫反馈环**问题，完成了 **Actor 内部腿/臂物理双分支结构解耦** 与 **Sim2Sim 足地弹性随机化 + 底盘平稳性增强**，在 MuJoCo 完整 20 阶段纯视觉（RHANet 640×480）闭环测试中将机身上下跳动与俯仰晃动压低 **41%–72%**，同时创下 **`3.3 / 9.1 mm`**（`+40 mm` 未知偏置下 **`3.4 / 9.0 mm`**）的真实焊缝跟踪精度记录。
+本分支（`VF3`，隔离训练命名空间 `b2_ar5_vf3_split_closed_loop_amp`）在 `VF2` 8 维点到直线闭环控制（比例-积分 P+I 反馈）基础上，针对跨仿真器（Isaac Sim PhysX → MuJoCo）部署中暴露的**机身点头/顿挫反馈环**问题，完成了 **Actor 内部腿/臂物理双分支结构解耦** 与 **Sim2Sim 足地弹性随机化 + 底盘平稳性增强**，在 MuJoCo 完整 20 阶段纯视觉（RHANet 640×480）闭环测试中将机身上下跳动与俯仰晃动压低 **41%–72%**，同时创下 **`3.3 / 9.1 mm`**（`+40 mm` 未知偏置下 **`3.4 / 9.0 mm`**）的真实焊缝跟踪精度记录。
 
 ![VF3 当前方案总览](docs/vf3_architecture_overview.png)
 
@@ -18,7 +18,7 @@
    - 修复继承自基线场景 `terrain.physics_material.restitution_combine_mode = "multiply"` 乘以地面 `0.0` 导致足地弹性随机化实际归零的隐患，改为 `restitution_combine_mode = "max"` + `restitution_range = (0.0, 0.20)`，直接覆盖 MuJoCo 偏弹接触特性。
 3. **底盘平稳性惩罚收紧**：
    - 在保持对角小跑与倾角稳定门控的前提下，收紧 `base_linear_velocity`（`-18.0 → -24.0`）、`base_angular_velocity`（`-1.2 → -1.8`）、`base_tilt`（`-3.0 → -4.5`）与 `ve1_base_height`（`-2.0 → -3.0`）。
-4. **继承 `VF2` 已验证的 8 维 PI 点到直线闭环控制**：
+4. **继承 `VF2` 已验证的 8 维点到直线闭环控制（P+I 反馈）**：
    - 重力对齐水平机身系 `H`（去俯仰/横滚，仅留航向）+ 有界漏积分 $I_t = \mathrm{clip}(0.98 I_{t-1} + \Delta t \cdot e_{\perp,t}^H, \pm 0.08)$ + 非对称 112 维 Critic + AMP 43 维纯腿部步态判别器。
 
 ---
@@ -135,6 +135,6 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /home/dong/anaconda3/envs/env_isaaclab/bin/pyth
 
 - **VF3 双分支解耦网络与迁移**：[`amp_split_actor_critic.py`](source/b2_z1/b2_z1/rsl_rl/modules/amp_split_actor_critic.py) · [`vf1_transfer.py`](source/b2_z1/b2_z1/rsl_rl/utils/vf1_transfer.py) · [`amp_on_policy_runner.py`](source/b2_z1/b2_z1/rsl_rl/runners/amp_on_policy_runner.py)
 - **VF3 契约、环境与 PPO 配置**：[`vf3_contract.py`](source/b2_z1/b2_z1/assets/vf3_contract.py) · [`b2_ar5_vf3_env_cfg.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/b2_ar5_vf3_env_cfg.py) · [`rsl_rl_ppo_cfg.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/agents/rsl_rl_ppo_cfg.py)
-- **PI 点到直线闭环观测与奖励（复用于 VF2/VF3）**：[`vf1_contract.py`](source/b2_z1/b2_z1/assets/vf1_contract.py) · [`vf1_line_geometry.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/commands/vf1_line_geometry.py) · [`vf1_line_command.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/commands/vf1_line_command.py) · [`vf1_rewards.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/vf1_rewards.py) · [`vf1_symmetry.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/vf1_symmetry.py)
+- **点到直线闭环（P+I 反馈）观测与奖励（复用于 VF2/VF3）**：[`vf1_contract.py`](source/b2_z1/b2_z1/assets/vf1_contract.py) · [`vf1_line_geometry.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/commands/vf1_line_geometry.py) · [`vf1_line_command.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/commands/vf1_line_command.py) · [`vf1_rewards.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/vf1_rewards.py) · [`vf1_symmetry.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/vf1_symmetry.py)
 - **训练、回放、评测与测试脚本**：[`scripts/train_vf3.sh`](scripts/train_vf3.sh) · [`scripts/play_vf3.sh`](scripts/play_vf3.sh) · [`scripts/diagnostics/play_vf1.py`](scripts/diagnostics/play_vf1.py) · [`scripts/diagnostics/eval_vf1_track.py`](scripts/diagnostics/eval_vf1_track.py) · [`tests/test_vf3_split_closed_loop.py`](tests/test_vf3_split_closed_loop.py)
 - **架构图与历史基线归档**：[`docs/vf3_architecture_overview.png`](docs/vf3_architecture_overview.png) · [`docs/vf1_training_method.png`](docs/vf1_training_method.png) · [`releases/vf2_rear_fov_current/README.md`](releases/vf2_rear_fov_current/README.md) · [`releases/ve1_track_current/README.md`](releases/ve1_track_current/README.md)
