@@ -19,7 +19,7 @@
 3. **底盘平稳性惩罚收紧**：
    - 在保持对角小跑与倾角稳定门控的前提下，收紧 `base_linear_velocity`（`-18.0 → -24.0`）、`base_angular_velocity`（`-1.2 → -1.8`）、`base_tilt`（`-3.0 → -4.5`）与 `ve1_base_height`（`-2.0 → -3.0`）。
 4. **继承 `VF2` 已验证的 8 维 PI 点到直线闭环控制**：
-   - 重力对齐水平机身系 `H`（去俯仰/横滚，仅留航向）+ 有界漏积分 $I_t = \operatorname{clip}(0.98\,I_{t-1} + \Delta t \cdot e_{\perp,t}^H, \pm 0.08)$ + 非对称 112 维 Critic + AMP 43 维纯腿部步态判别器。
+   - 重力对齐水平机身系 `H`（去俯仰/横滚，仅留航向）+ 有界漏积分 $I_t = \mathrm{clip}(0.98 I_{t-1} + \Delta t \cdot e_{\perp,t}^H, \pm 0.08)$ + 非对称 112 维 Critic + AMP 43 维纯腿部步态判别器。
 
 ---
 
