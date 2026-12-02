@@ -1,1 +1,2 @@
 from .amp_actor_critic import AMP_ActorCritic
+from .amp_split_actor_critic import AMP_SplitLegArmActorCritic, SplitLegArmActor

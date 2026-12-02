@@ -36,6 +36,7 @@ STARTUP_EXPERIMENTS = {
     "b2_z1_vd22_staged_amp",
     "b2_ar5_ve1_staged_amp",
     "b2_ar5_vf1_closed_loop_amp",
+    "b2_ar5_vf3_split_closed_loop_amp",
 }
 TUBE_EXPERIMENTS = {"b2_z1_vd10_hollow_gun_amp", "b2_z1_vd11_motion_quality_amp",
                     "b2_z1_vd12_geometry_guard_amp", "b2_z1_vd13_mount75_amp", "b2_z1_vd14_posture_amp",
@@ -104,6 +105,8 @@ parser.add_argument('--ve1-from', type=str, default=None,
                     help='Start a VE1 stage from its predecessor; retain policy/AMP, reset Adam and iteration.')
 parser.add_argument('--vf1-from', type=str, default=None,
                     help='Start a VF1 stage from a VF1 predecessor or bias-folded VE1 checkpoint; reset Adam/iter.')
+parser.add_argument('--vf3-from', type=str, default=None,
+                    help='Start a VF3 split-actor stage from a VF3 predecessor or zero-leakage VE1 checkpoint; reset Adam/iter.')
 parser.add_argument('--vd10-trace', action='store_true',
                     help='Save the first 120 actual 200 Hz VD10 tool/arm physics samples for local diagnosis.')
 parser.add_argument('--vd10-zero-action-probe-steps', type=int, default=0,
@@ -129,6 +132,10 @@ cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
 AppLauncher.add_app_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
+if args_cli.vf3_from is not None and (not args_cli.vf3_from or args_cli.resume or any(
+        getattr(args_cli, name) is not None for name in vars(args_cli)
+        if name != 'vf3_from' and (name.endswith('_from') or name.endswith('warm_start')))):
+    parser.error('--vf3-from requires a checkpoint and excludes other load modes')
 if args_cli.vf1_from is not None and (not args_cli.vf1_from or args_cli.resume or any(
         getattr(args_cli, name) is not None for name in vars(args_cli)
         if name != 'vf1_from' and (name.endswith('_from') or name.endswith('warm_start')))):
@@ -412,6 +419,12 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     is_vd22 = agent_cfg.experiment_name == 'b2_z1_vd22_staged_amp'
     is_ve1 = agent_cfg.experiment_name == 'b2_ar5_ve1_staged_amp'
     is_vf1 = agent_cfg.experiment_name == 'b2_ar5_vf1_closed_loop_amp'
+    is_vf3 = agent_cfg.experiment_name == 'b2_ar5_vf3_split_closed_loop_amp'
+    if is_vf3 != bool(getattr(env_cfg, 'vf3_stage_profile', None)) or (args_cli.vf3_from and not is_vf3):
+        raise ValueError('VF3 task, stage and load mode must be used together')
+    if is_vf3:
+        from b2_z1.assets.vf3_contract import validate_environment as validate_vf3_environment
+        validate_vf3_environment(env_cfg)
     if is_vf1 != bool(getattr(env_cfg, 'vf1_stage_profile', None)) or (args_cli.vf1_from and not is_vf1):
         raise ValueError('VF1 task, stage and load mode must be used together')
     if is_vf1:
@@ -422,7 +435,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     if is_ve1:
         from b2_z1.assets.ve1_contract import validate_environment as validate_ve1_environment
         validate_ve1_environment(env_cfg)
-    if (is_vd22 or is_ve1 or is_vf1) != bool(getattr(env_cfg, 'vd22_stage_profile', None)) or (args_cli.vd22_from and not is_vd22):
+    if (is_vd22 or is_ve1 or is_vf1 or is_vf3) != bool(getattr(env_cfg, 'vd22_stage_profile', None)) or (args_cli.vd22_from and not is_vd22):
         raise ValueError('VD22 task, stage and load mode must be used together')
     if is_vd22:
         from b2_z1.assets.vd22_contract import validate_environment
@@ -476,7 +489,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
                                     'b2_z1_vd14_posture_amp', 'b2_z1_vd15_swing_rhythm_amp', 'b2_z1_vd16_load_balance_amp', 'b2_z1_vd17_amp_reference',
                                     'b2_z1_vd18_dense_tracking_amp', 'b2_z1_vd19_clearance_heading_amp', 'b2_z1_vd20_alignment_amp',
                                     'b2_z1_vd21_split_velocity_amp', 'b2_z1_vd22_staged_amp', 'b2_ar5_ve1_staged_amp',
-                                    'b2_ar5_vf1_closed_loop_amp'}) != bool(
+                                    'b2_ar5_vf1_closed_loop_amp', 'b2_ar5_vf3_split_closed_loop_amp'}) != bool(
             getattr(env_cfg, 'vd12_geometry_profile', None)):
         raise ValueError('VD12 geometry environment and VD12 experiment name must be used together')
     if args_cli.vd10_probe_nominal_reset:
@@ -657,6 +670,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         vd22_from=args_cli.vd22_from,
         ve1_from=args_cli.ve1_from,
         vf1_from=args_cli.vf1_from,
+        vf3_from=args_cli.vf3_from,
     )
     if args_cli.vd10_probe_nominal_reset:
         # Validate/load the checkpoint against its original training reset

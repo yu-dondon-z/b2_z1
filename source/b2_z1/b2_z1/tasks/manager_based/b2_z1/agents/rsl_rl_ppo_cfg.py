@@ -297,3 +297,14 @@ class VF1PPORunnerCfg(VE1PPORunnerCfg):
         symmetry_cfg=VF1LegSymmetryCfg(),
     )
 
+
+@configclass
+class VF3PPORunnerCfg(VF1PPORunnerCfg):
+    """Isolated PPO+AMP runner for VF3 decoupled leg(66->12)/arm(74->7) closed-loop tracking."""
+
+    experiment_name = "b2_ar5_vf3_split_closed_loop_amp"
+    policy = VF1PPORunnerCfg().policy.replace(
+        class_name="AMP_SplitLegArmActorCritic",
+    )
+
+

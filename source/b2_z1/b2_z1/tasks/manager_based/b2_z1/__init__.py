@@ -9,6 +9,13 @@ from . import agents
 
 for _stage in ("Gait", "ArmSmall25", "ArmMid25", "ArmFull25", "ArmFull50", "ArmFull75", "Track", "TrackRearFov"):
     gym.register(
+        id=f"Unitree-b2ar5-VF3-{_stage}",
+        entry_point="b2_z1.envs:B2Z1VD10ManagerAMPBasedRLEnv", disable_env_checker=True,
+        kwargs={"env_cfg_entry_point": f"{__name__}.b2_ar5_vf3_env_cfg:B2AR5VF3{_stage}EnvCfg",
+                "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:VF3PPORunnerCfg"})
+
+for _stage in ("Gait", "ArmSmall25", "ArmMid25", "ArmFull25", "ArmFull50", "ArmFull75", "Track", "TrackRearFov"):
+    gym.register(
         id=f"Unitree-b2ar5-VF1-{_stage}",
         entry_point="b2_z1.envs:B2Z1VD10ManagerAMPBasedRLEnv", disable_env_checker=True,
         kwargs={"env_cfg_entry_point": f"{__name__}.b2_ar5_vf1_env_cfg:B2AR5VF1{_stage}EnvCfg",

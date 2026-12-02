@@ -31,7 +31,8 @@ TERM_NAMES = ("tool_support", "base_contact", "bad_orientation", "vd12_gun_exclu
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="VF1 Stage 3/4 200 Hz multi-checkpoint closed-loop evaluator.")
+    parser = argparse.ArgumentParser(description="VF1/VF2/VF3 Stage 3/4 200 Hz multi-checkpoint closed-loop evaluator.")
+    parser.add_argument("--series", choices=("auto", "vf1", "vf3"), default="auto", help="Policy series (auto detects from checkpoint).")
     parser.add_argument("--stage", choices=tuple(STAGE_TO_TASK), default="track")
     parser.add_argument("--checkpoints", nargs="+", required=True, help="VF1 checkpoint paths to evaluate.")
     parser.add_argument("--modes", type=str, default="hold,move,seam,seam_bias", help="Comma-separated eval modes.")
@@ -98,11 +99,18 @@ def main() -> int:
     import b2_z1.tasks  # noqa: F401
     from b2_z1.rsl_rl.runners import AMP_OnPolicyRunner
     from b2_z1.rsl_rl.wrappers import AMPRslRlVecEnvWrapper
-    from b2_z1.tasks.manager_based.b2_z1.agents.rsl_rl_ppo_cfg import VF1PPORunnerCfg
+    from b2_z1.tasks.manager_based.b2_z1.agents.rsl_rl_ppo_cfg import VF1PPORunnerCfg, VF3PPORunnerCfg
     from b2_z1.tasks.manager_based.b2_z1.mdp.tcp_frame import quat_apply, tcp_pose_w
     from b2_z1.tasks.manager_based.b2_z1.mdp.vd10_geometry import cylinder_surface_min_z
 
+    series = args.series
+    if series == "auto":
+        first_ckpt = torch.load(str(ckpts[0]), map_location="cpu", weights_only=False)
+        series = "vf3" if first_ckpt.get("training_experiment_name") == "b2_ar5_vf3_split_closed_loop_amp" else "vf1"
+
     task_id = STAGE_TO_TASK[args.stage]
+    if series == "vf3":
+        task_id = task_id.replace("Unitree-b2ar5-VF1-", "Unitree-b2ar5-VF3-")
     env_cfg = parse_env_cfg(task_id, device=args.device, num_envs=args.num_envs)
     env_cfg.seed = args.seed
     env_cfg.observations.policy.enable_corruption = False
@@ -117,7 +125,7 @@ def main() -> int:
     raw_env = env.unwrapped
     base_cmd = raw_env.command_manager.get_term("base_velocity")
     ee_cmd = raw_env.command_manager.get_term("ee_target")
-    agent_cfg = VF1PPORunnerCfg()
+    agent_cfg = VF3PPORunnerCfg() if series == "vf3" else VF1PPORunnerCfg()
     vec_env = AMPRslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
     runner = AMP_OnPolicyRunner(vec_env, agent_cfg.to_dict(), log_dir=None, device=args.device)
 

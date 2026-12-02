@@ -84,6 +84,7 @@ tests/
 !/tests/test_vd*.py
 !/tests/test_ve1*.py
 !/tests/test_vf1*.py
+!/tests/test_vf3*.py
 !/tests/README.md
 
 # Docker history

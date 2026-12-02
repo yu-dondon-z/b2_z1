@@ -20,7 +20,8 @@ STAGE_TO_TASK = {
 }
 EXERCISE_TO_ID = {"hold": 0, "move": 1, "seam": 2}
 
-parser = argparse.ArgumentParser(description="Deterministic rollout / GUI play for VF1 closed-loop B2 + AR5.")
+parser = argparse.ArgumentParser(description="Deterministic rollout / GUI play for VF1/VF2/VF3 closed-loop B2 + AR5.")
+parser.add_argument("--series", choices=("auto", "vf1", "vf3"), default="auto", help="Policy series (auto detects from checkpoint).")
 parser.add_argument("--stage", choices=tuple(STAGE_TO_TASK), default="track")
 parser.add_argument("--checkpoint", type=str, required=True, help="Path to VF1 model_XXXX.pt checkpoint.")
 parser.add_argument("--exercise", choices=tuple(EXERCISE_TO_ID), default=None, help="Force hold/move/seam mode.")
@@ -50,11 +51,23 @@ from isaaclab_tasks.utils import parse_env_cfg
 import b2_z1.tasks  # noqa: F401
 from b2_z1.rsl_rl.runners import AMP_OnPolicyRunner
 from b2_z1.rsl_rl.wrappers import AMPRslRlVecEnvWrapper
-from b2_z1.tasks.manager_based.b2_z1.agents.rsl_rl_ppo_cfg import VF1PPORunnerCfg
+from b2_z1.tasks.manager_based.b2_z1.agents.rsl_rl_ppo_cfg import VF1PPORunnerCfg, VF3PPORunnerCfg
+
+
+def _resolve_series(series: str, checkpoint_path: str) -> str:
+    if series != "auto":
+        return series
+    ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    if ckpt.get("training_experiment_name") == "b2_ar5_vf3_split_closed_loop_amp":
+        return "vf3"
+    return "vf1"
 
 
 def main() -> int:
+    series = _resolve_series(args_cli.series, args_cli.checkpoint)
     task_id = STAGE_TO_TASK[args_cli.stage]
+    if series == "vf3":
+        task_id = task_id.replace("Unitree-b2ar5-VF1-", "Unitree-b2ar5-VF3-")
     env_cfg = parse_env_cfg(task_id, device=args_cli.device, num_envs=1)
     env_cfg.seed = args_cli.seed
     env_cfg.observations.policy.enable_corruption = False
@@ -108,7 +121,7 @@ def main() -> int:
     if args_cli.exercise is not None:
         base_cmd.diagnostic_mode = EXERCISE_TO_ID[args_cli.exercise]
 
-    agent_cfg = VF1PPORunnerCfg()
+    agent_cfg = VF3PPORunnerCfg() if series == "vf3" else VF1PPORunnerCfg()
     vec_env = AMPRslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
     runner = AMP_OnPolicyRunner(vec_env, agent_cfg.to_dict(), log_dir=None, device=args_cli.device)
     runner.load(args_cli.checkpoint, load_optimizer=False, restore_curriculum=False)

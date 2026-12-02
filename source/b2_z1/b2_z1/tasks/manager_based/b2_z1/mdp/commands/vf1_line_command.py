@@ -44,7 +44,7 @@ class VF1SeamLineCommand(VD22ToolCommand):
     """Closed-loop point-to-line command manager for VF1 staged AMP+PPO training."""
 
     def __init__(self, cfg, env):
-        self._vf1_profile = env.cfg.vf1_stage_profile
+        self._vf1_profile = getattr(env.cfg, "vf3_stage_profile", None) or env.cfg.vf1_stage_profile
         self._dist_cfg = self._vf1_profile["closed_loop_disturbance"]
         self._obs_cfg = self._vf1_profile["closed_loop_obs"]
         self._err_scale = float(self._obs_cfg.get("err_scale", LINE_ERROR_OBS_SCALE))
