@@ -25,6 +25,10 @@
 5. **高低频互补的部署侧 `< 0.4 Hz` 零特权直流稳速外环（`rl_sar_b2_z1`）**：
    - `0.5–5 Hz` 高频步态波纹由 VF4 机械臂策略在 50 Hz 实时主动抵消；`< 0.4 Hz` 跨仿真器/不同地面摩擦导致的直流速度偏置由 `VF4OuterLoopSpeedController` 仅修调底盘前向命令 `vx`（保持前视纯追踪角速度指令 `ωz` 不衰减，起步/停驻/制动阶段自动旁路）。
 
+### 机械臂末端双通道闭环控制细节
+
+![VF4 机械臂末端闭环控制框图](docs/vf4_ee_closed_loop.png)
+
 ---
 
 ## 当前归档策略
@@ -131,4 +135,4 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /home/dong/anaconda3/envs/env_isaaclab/bin/pyth
 - **异步多速率相机与本体误差速度命令 / 奖励 / 对称性**：[`vf4_speed_command.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/commands/vf4_speed_command.py) · [`vf4_velocity_rewards.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/vf4_velocity_rewards.py) · [`vf4_symmetry.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/vf4_symmetry.py) · [`observations.py`](source/b2_z1/b2_z1/tasks/manager_based/b2_z1/mdp/observations.py)
 - **双分支网络与 74→77 无损热启动迁移**：[`amp_split_actor_critic.py`](source/b2_z1/b2_z1/rsl_rl/modules/amp_split_actor_critic.py) · [`vf1_transfer.py`](source/b2_z1/b2_z1/rsl_rl/utils/vf1_transfer.py) · [`amp_on_policy_runner.py`](source/b2_z1/b2_z1/rsl_rl/runners/amp_on_policy_runner.py)
 - **训练、回放、评测与测试脚本**：[`scripts/train_vf4.sh`](scripts/train_vf4.sh) · [`scripts/play_vf4.sh`](scripts/play_vf4.sh) · [`scripts/diagnostics/play_vf1.py`](scripts/diagnostics/play_vf1.py) · [`scripts/diagnostics/eval_vf1_track.py`](scripts/diagnostics/eval_vf1_track.py) · [`tests/test_vf4_constant_speed.py`](tests/test_vf4_constant_speed.py)
-- **架构图与历史归档谱系**：[`docs/vf4_architecture_overview.png`](docs/vf4_architecture_overview.png) · [`docs/vf3_architecture_overview.png`](docs/vf3_architecture_overview.png) · [`docs/vf1_training_method.png`](docs/vf1_training_method.png) · [`releases/vf4_constant_speed_current/README.md`](releases/vf4_constant_speed_current/README.md) · [`releases/vf3_split_track_stop_current/README.md`](releases/vf3_split_track_stop_current/README.md)
+- **架构图与历史归档谱系**：[`docs/vf4_architecture_overview.png`](docs/vf4_architecture_overview.png) · [`docs/vf4_ee_closed_loop.png`](docs/vf4_ee_closed_loop.png) · [`docs/vf3_architecture_overview.png`](docs/vf3_architecture_overview.png) · [`docs/vf1_training_method.png`](docs/vf1_training_method.png) · [`releases/vf4_constant_speed_current/README.md`](releases/vf4_constant_speed_current/README.md) · [`releases/vf3_split_track_stop_current/README.md`](releases/vf3_split_track_stop_current/README.md)
