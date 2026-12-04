@@ -192,3 +192,42 @@ def remap_ve1_to_vf3_split_state_dict(
     out["critic.0.weight"] = new_w_c
     out["critic.0.bias"] = new_b_c
     return out
+
+
+def remap_vf3_to_vf4_state_dict(
+    vf3_state_dict: dict[str, torch.Tensor],
+) -> dict[str, torch.Tensor]:
+    """Losslessly expand a VF3 SplitLegArm state_dict (74D/112D) into VF4 (77D/117D).
+
+    - ``actor.leg_mlp`` (66 -> 12): copied verbatim (physically isolated from [3:11] and [74:77]).
+    - ``actor.arm_mlp.0.weight`` (512 x 74 -> 512 x 77): copies columns [0:74] verbatim and
+      zero-initializes [74:77] (3-D onboard tangential speed obs).
+    - ``critic.0.weight`` (512 x 112 -> 512 x 117): copies policy columns [0:74] -> [0:74],
+      VF1 privileged columns [74:112] -> [77:115], and zero-initializes [74:77] & [115:117].
+    On iteration 0, both actor and critic outputs match the source VF3 checkpoint identically.
+    """
+    from b2_z1.assets.vf4_contract import (
+        CRITIC_OBS_DIM as VF4_CRITIC_DIM,
+        POLICY_OBS_DIM as VF4_POLICY_DIM,
+    )
+
+    if "actor.leg_mlp.0.weight" not in vf3_state_dict or "actor.arm_mlp.0.weight" not in vf3_state_dict:
+        raise ValueError("VF3 -> VF4 transfer requires SplitLegArmActor weights (actor.leg_mlp / actor.arm_mlp).")
+    w_arm = vf3_state_dict["actor.arm_mlp.0.weight"]
+    w_c = vf3_state_dict["critic.0.weight"]
+    if w_arm.shape[1] != POLICY_OBS_DIM:
+        raise ValueError(f"Expected VF3 arm_mlp input dim {POLICY_OBS_DIM}, got {w_arm.shape[1]}.")
+    if w_c.shape[1] != CRITIC_OBS_DIM:
+        raise ValueError(f"Expected VF3 critic input dim {CRITIC_OBS_DIM}, got {w_c.shape[1]}.")
+
+    out = {k: v.clone() for k, v in vf3_state_dict.items()}
+
+    new_w_arm = w_arm.new_zeros((w_arm.shape[0], VF4_POLICY_DIM))
+    new_w_arm[:, :POLICY_OBS_DIM] = w_arm
+    out["actor.arm_mlp.0.weight"] = new_w_arm
+
+    new_w_c = w_c.new_zeros((w_c.shape[0], VF4_CRITIC_DIM))
+    new_w_c[:, :POLICY_OBS_DIM] = w_c[:, :POLICY_OBS_DIM]
+    new_w_c[:, VF4_POLICY_DIM : VF4_POLICY_DIM + (CRITIC_OBS_DIM - POLICY_OBS_DIM)] = w_c[:, POLICY_OBS_DIM:]
+    out["critic.0.weight"] = new_w_c
+    return out

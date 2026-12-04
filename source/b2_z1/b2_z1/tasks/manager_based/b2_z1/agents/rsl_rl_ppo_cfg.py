@@ -308,3 +308,22 @@ class VF3PPORunnerCfg(VF1PPORunnerCfg):
     )
 
 
+@configclass
+class VF4LegSymmetryCfg(VF1LegSymmetryCfg):
+    """Left/right leg mirror consistency for VF4 77-D constant-speed policy observations."""
+
+    data_augmentation_func = (
+        "b2_z1.tasks.manager_based.b2_z1.mdp.vf4_symmetry:vf4_left_right"
+    )
+
+
+@configclass
+class VF4PPORunnerCfg(VF3PPORunnerCfg):
+    """Isolated PPO+AMP runner for VF4 decoupled leg(66->12)/arm(77->7) constant-speed tracking."""
+
+    experiment_name = "b2_ar5_vf4_constant_speed_amp"
+    algorithm = VF3PPORunnerCfg().algorithm.replace(
+        symmetry_cfg=VF4LegSymmetryCfg(),
+    )
+
+

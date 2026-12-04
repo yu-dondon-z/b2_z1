@@ -44,7 +44,11 @@ class VF1SeamLineCommand(VD22ToolCommand):
     """Closed-loop point-to-line command manager for VF1 staged AMP+PPO training."""
 
     def __init__(self, cfg, env):
-        self._vf1_profile = getattr(env.cfg, "vf3_stage_profile", None) or env.cfg.vf1_stage_profile
+        self._vf1_profile = (
+            getattr(env.cfg, "vf4_stage_profile", None)
+            or getattr(env.cfg, "vf3_stage_profile", None)
+            or env.cfg.vf1_stage_profile
+        )
         self._dist_cfg = self._vf1_profile["closed_loop_disturbance"]
         self._obs_cfg = self._vf1_profile["closed_loop_obs"]
         self._err_scale = float(self._obs_cfg.get("err_scale", LINE_ERROR_OBS_SCALE))
@@ -369,7 +373,12 @@ class VF1SeamLineCommand(VD22ToolCommand):
             delay_idx = self.episode_latency_steps[ids].clamp(0, self._fifo_len - 1)
             delayed_obs = fifo_new[torch.arange(len(ids), device=self.device), delay_idx]
 
-            due = is_reset | ((steps - self._last_sensor_step[ids]) >= self._sensor_stride)
+            stride = (
+                self._sensor_stride[ids]
+                if isinstance(self._sensor_stride, torch.Tensor)
+                else self._sensor_stride
+            )
+            due = is_reset | ((steps - self._last_sensor_step[ids]) >= stride)
             if self._dropout_prob > 0.0:
                 dropped = (torch.rand(len(ids), device=self.device) < self._dropout_prob) & (~is_reset)
             else:

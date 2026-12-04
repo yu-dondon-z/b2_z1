@@ -1,0 +1,66 @@
+{
+  "series": "VF4",
+  "stage_key": "speed_track",
+  "experiment": "b2_ar5_vf4_constant_speed_amp",
+  "actor_architecture": {
+    "class_name": "AMP_SplitLegArmActorCritic",
+    "external_interface": "77 -> 19",
+    "leg_mlp": "66 -> 512 -> 256 -> 128 -> 12 (strictly excludes 8D ee_line_error [3:11] and 3D vf4_tcp_speed [74:77])",
+    "arm_mlp": "77 -> 512 -> 256 -> 128 -> 7 (full 77D obs including 8D P+I line error and 3D onboard tangential speed feedback)"
+  },
+  "onboard_vel_error_model": {
+    "camera_stride_range": [2, 5],
+    "camera_latency_range": [2, 6],
+    "camera_pos_noise_std_m": 0.0035,
+    "camera_tan_noise_std_rad": 0.02,
+    "camera_dropout_prob": 0.04,
+    "base_lpf_alpha": 0.6,
+    "base_slip_scale_range": [0.92, 1.06],
+    "base_bias_max_mps": 0.025,
+    "base_noise_std_mps": 0.018,
+    "base_spike_prob": 0.04,
+    "base_spike_max_mps": 0.05,
+    "arm_enc_noise_std_mps": 0.008
+  },
+  "lineage": "VE1 model_4500 -> VF3 Track model_4250 -> VF3 TrackStop model_750 -> VF4 SpeedTrack model_1499",
+  "primary_checkpoint": {
+    "file": "model_1499.pt",
+    "symlink": "model_best.pt",
+    "iteration": 1499,
+    "sha256": "708edc75ca8d8d19a3686dd5e6b458c52ad20b3d9d72461771f466e3e88c072e",
+    "isaac_sim_200hz_noisy_multirate": {
+      "hold_v_tan_mps_mean_std_cv": [0.209, 0.022, 10.2],
+      "hold_lat_mm_p50_p95": [1.8, 5.5],
+      "move_v_tan_mps_mean_std_cv": [0.211, 0.021, 9.9],
+      "move_lat_mm_p50_p95": [2.4, 6.8],
+      "seam_k100_v_tan_mps_mean_std_cv": [0.214, 0.024, 11.0],
+      "seam_k100_lat_mm_p50_p95": [1.9, 6.1],
+      "seam_k100_rim_min_mm": 7.5,
+      "seam_bias40_v_tan_mps_mean_std_cv": [0.209, 0.023, 10.8],
+      "seam_bias40_lat_mm_p50_p95": [2.0, 6.4],
+      "slip092_bias25_seam_v_tan_mps_mean_std_cv": [0.206, 0.020, 9.4],
+      "speed_015_v_tan_mps_mean_std_cv": [0.161, 0.024, 15.0],
+      "speed_025_v_tan_mps_mean_std_cv": [0.263, 0.026, 9.8],
+      "tool_fz_peak_n": 0.0,
+      "survival": "16/16"
+    },
+    "mujoco_pure_vision_rhanet_zero_privileged": {
+      "k000_full_v_tan_mps_mean_std_cv": [0.202, 0.031, 15.6],
+      "k000_full_fft_2hz_amp_mps": 0.026,
+      "k000_full_est_rmse_mps": 0.0176,
+      "k050_full_v_tan_mps_mean_std_cv": [0.202, 0.034, 16.8],
+      "k050_full_fft_2hz_amp_mps": 0.028,
+      "k050_full_est_rmse_mps": 0.0189,
+      "k100_full_v_tan_mps_mean_std_cv": [0.202, 0.034, 16.8],
+      "k100_full_fft_2hz_amp_mps": 0.022,
+      "k100_full_est_rmse_mps": 0.0194,
+      "k100_bias40_v_tan_mps_mean_std_cv": [0.202, 0.033, 16.4],
+      "k100_bias40_tape_y_mm_p50_p95": [2.67, 11.52],
+      "k100_lifecycle_20phase_completed": true,
+      "k100_lifecycle_v_tan_mps_mean_std_cv": [0.206, 0.039, 18.9],
+      "k100_lifecycle_floor_min_mm": 4.9,
+      "arm_prepare_stow_rear_cam_min_mm": 297.4,
+      "tool_fz_peak_n": 0.0
+    }
+  }
+}

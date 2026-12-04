@@ -25,22 +25,26 @@ from ve1_gate_metrics import compute_rollout_metrics
 STAGE_TO_TASK = {
     "track": "Unitree-b2ar5-VF1-Track",
     "track-rear-fov": "Unitree-b2ar5-VF1-TrackRearFov",
+    "speed-track": "Unitree-b2ar5-VF4-SpeedTrack",
 }
 EXERCISE_TO_ID = {"hold": 0, "move": 1, "seam": 2, "seam_bias": 2}
 TERM_NAMES = ("tool_support", "base_contact", "bad_orientation", "vd12_gun_exclusion", "time_out")
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="VF1/VF2/VF3 Stage 3/4 200 Hz multi-checkpoint closed-loop evaluator.")
-    parser.add_argument("--series", choices=("auto", "vf1", "vf3"), default="auto", help="Policy series (auto detects from checkpoint).")
+    parser = argparse.ArgumentParser(description="VF1/VF2/VF3/VF4 200 Hz multi-checkpoint closed-loop evaluator.")
+    parser.add_argument("--series", choices=("auto", "vf1", "vf3", "vf4"), default="auto", help="Policy series (auto detects from checkpoint).")
     parser.add_argument("--stage", choices=tuple(STAGE_TO_TASK), default="track")
-    parser.add_argument("--checkpoints", nargs="+", required=True, help="VF1 checkpoint paths to evaluate.")
+    parser.add_argument("--checkpoints", nargs="+", required=True, help="VF1/VF3/VF4 checkpoint paths to evaluate.")
     parser.add_argument("--modes", type=str, default="hold,move,seam,seam_bias", help="Comma-separated eval modes.")
     parser.add_argument("--num-envs", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--curvature", type=float, default=None, help="Optional curve max/turn curvature override (1/m).")
     parser.add_argument("--bias-y-m", type=float, default=0.040, help="Lateral TCP bias injected in seam_bias mode (m).")
     parser.add_argument("--bias-clearance-m", type=float, default=0.025, help="Shifted clearance in seam_bias mode (m).")
+    parser.add_argument("--speed-scale", type=float, default=1.0, help="VF4 cruise speed scale multiplier (1.0 = 0.20 m/s).")
+    parser.add_argument("--slip-scale", type=float, default=None, help="VF4 onboard estimator slip-scale override (e.g. 0.92).")
+    parser.add_argument("--vel-bias-mps", type=float, default=None, help="VF4 onboard estimator velocity bias override (m/s, e.g. 0.025).")
     parser.add_argument("--hold-duration", type=float, default=18.0)
     parser.add_argument("--move-duration", type=float, default=20.0)
     parser.add_argument("--seam-duration", type=float, default=28.0)
@@ -99,18 +103,31 @@ def main() -> int:
     import b2_z1.tasks  # noqa: F401
     from b2_z1.rsl_rl.runners import AMP_OnPolicyRunner
     from b2_z1.rsl_rl.wrappers import AMPRslRlVecEnvWrapper
-    from b2_z1.tasks.manager_based.b2_z1.agents.rsl_rl_ppo_cfg import VF1PPORunnerCfg, VF3PPORunnerCfg
-    from b2_z1.tasks.manager_based.b2_z1.mdp.tcp_frame import quat_apply, tcp_pose_w
+    from b2_z1.tasks.manager_based.b2_z1.agents.rsl_rl_ppo_cfg import (
+        VF1PPORunnerCfg,
+        VF3PPORunnerCfg,
+        VF4PPORunnerCfg,
+    )
+    from b2_z1.tasks.manager_based.b2_z1.mdp.tcp_frame import quat_apply, tcp_pose_w, tcp_velocity_w
     from b2_z1.tasks.manager_based.b2_z1.mdp.vd10_geometry import cylinder_surface_min_z
 
     series = args.series
     if series == "auto":
         first_ckpt = torch.load(str(ckpts[0]), map_location="cpu", weights_only=False)
-        series = "vf3" if first_ckpt.get("training_experiment_name") == "b2_ar5_vf3_split_closed_loop_amp" else "vf1"
+        exp_name = first_ckpt.get("training_experiment_name")
+        if exp_name == "b2_ar5_vf4_constant_speed_amp":
+            series = "vf4"
+        elif exp_name == "b2_ar5_vf3_split_closed_loop_amp":
+            series = "vf3"
+        else:
+            series = "vf1"
 
-    task_id = STAGE_TO_TASK[args.stage]
-    if series == "vf3":
-        task_id = task_id.replace("Unitree-b2ar5-VF1-", "Unitree-b2ar5-VF3-")
+    if series == "vf4":
+        task_id = "Unitree-b2ar5-VF4-SpeedTrack"
+    else:
+        task_id = STAGE_TO_TASK[args.stage]
+        if series == "vf3":
+            task_id = task_id.replace("Unitree-b2ar5-VF1-", "Unitree-b2ar5-VF3-")
     env_cfg = parse_env_cfg(task_id, device=args.device, num_envs=args.num_envs)
     env_cfg.seed = args.seed
     env_cfg.observations.policy.enable_corruption = False
@@ -125,7 +142,12 @@ def main() -> int:
     raw_env = env.unwrapped
     base_cmd = raw_env.command_manager.get_term("base_velocity")
     ee_cmd = raw_env.command_manager.get_term("ee_target")
-    agent_cfg = VF3PPORunnerCfg() if series == "vf3" else VF1PPORunnerCfg()
+    if series == "vf4":
+        agent_cfg = VF4PPORunnerCfg()
+    elif series == "vf3":
+        agent_cfg = VF3PPORunnerCfg()
+    else:
+        agent_cfg = VF1PPORunnerCfg()
     vec_env = AMPRslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
     runner = AMP_OnPolicyRunner(vec_env, agent_cfg.to_dict(), log_dir=None, device=args.device)
 
@@ -159,7 +181,17 @@ def main() -> int:
             torch.manual_seed(args.seed)
             np.random.seed(args.seed)
             base_cmd.diagnostic_mode = EXERCISE_TO_ID[mode]
+            if hasattr(base_cmd, "eval_stop_override"):
+                base_cmd.eval_stop_override = {
+                    "enabled": False,
+                    "start_hold_s": 0.0,
+                    "start_ramp_s": 1.5,
+                    "cruise_speed_scale": float(args.speed_scale),
+                }
             ee_cmd.eval_clean_sensor = not bool(args.noisy_sensor)
+            if hasattr(ee_cmd, "eval_override_slip_scale"):
+                ee_cmd.eval_override_slip_scale = args.slip_scale
+                ee_cmd.eval_override_vel_bias_mps = args.vel_bias_mps
             if mode == "seam_bias":
                 ee_cmd.eval_override_bias_b = torch.tensor([0.0, float(args.bias_y_m), 0.0], device=args.device)
                 ee_cmd.eval_override_clearance_m = float(args.bias_clearance_m)
@@ -189,6 +221,7 @@ def main() -> int:
 
                 vx_l, tz_l, rim_l, terr_l, lat_l, zerr_l = [], [], [], [], [], []
                 ya_l, yc_l, aq_l, clr_l, axis_err_l = [], [], [], [], []
+                vtan_l, vtan_err_l, tcpx_l, vest_err_l = [], [], [], []
 
                 for s in range(steps):
                     actions = policy(obs)
@@ -235,6 +268,20 @@ def main() -> int:
                         rel_cmd = quat_apply_inverse(yq, tgt_w - robot.data.root_pos_w)
                         ya_l.append(rel_act[:, 1].detach().cpu().numpy().copy())
                         yc_l.append(rel_cmd[:, 1].detach().cpu().numpy().copy())
+                        tcpx_l.append(rel_act[:, 0].detach().cpu().numpy().copy())
+                        v_tcp_w, _ = tcp_velocity_w(robot)
+                        if hasattr(ee_cmd, "true_tangent_xy_w"):
+                            tan_w = ee_cmd.true_tangent_xy_w
+                        else:
+                            tan_b3 = torch.zeros_like(tw)
+                            tan_b3[:, :2] = ee_cmd.true_tangent_xy_b
+                            tan_w = quat_apply(yq, tan_b3)[:, :2]
+                        v_tan = (v_tcp_w[:, :2] * tan_w).sum(dim=-1)
+                        v_tgt = torch.linalg.vector_norm(base_cmd.vel_command_b[:, :2], dim=-1)
+                        vtan_l.append(v_tan.detach().cpu().numpy().copy())
+                        vtan_err_l.append((v_tan - v_tgt).abs().detach().cpu().numpy().copy())
+                        if hasattr(ee_cmd, "est_v_tcp_tan"):
+                            vest_err_l.append((ee_cmd.est_v_tcp_tan - v_tan).abs().detach().cpu().numpy().copy())
                         aq_l.append(np.degrees(robot.data.joint_pos[:, arm_ids].detach().cpu().numpy().copy()))
                         guard = getattr(raw_env, "_vd12_gun_guard", None)
                         if guard is not None:
@@ -260,6 +307,10 @@ def main() -> int:
             aq_arr = np.asarray(aq_l, dtype=np.float64)
             axerr_arr = np.asarray(axis_err_l, dtype=np.float64)
             clr_arr = np.asarray(clr_l, dtype=np.float64) if clr_l else None
+            vtan_arr = np.asarray(vtan_l, dtype=np.float64)
+            vtan_err_arr = np.asarray(vtan_err_l, dtype=np.float64)
+            tcpx_arr = np.asarray(tcpx_l, dtype=np.float64)
+            vest_err_arr = np.asarray(vest_err_l, dtype=np.float64) if vest_err_l else None
 
             env_metrics = []
             for e in range(n_envs):
@@ -293,6 +344,20 @@ def main() -> int:
                 m["rim_z_min_mm"] = float(rim_arr[:, e].min() * 1000.0)
                 m["gun_axis_p50_deg"] = float(np.median(axerr_arr[:, e]))
                 m["tool_fz_peak_n"] = float(toolfz_arr[:, e].max())
+                vt_e = vtan_arr[:, e]
+                vt_mean = float(vt_e.mean())
+                vt_std = float(vt_e.std())
+                m["v_tcp_tan_mean_mps"] = vt_mean
+                m["v_tcp_tan_std_mps"] = vt_std
+                m["v_tcp_tan_cv_pct"] = float(100.0 * vt_std / max(abs(vt_mean), 1e-4))
+                m["v_tcp_tan_p05_mps"] = float(np.percentile(vt_e, 5))
+                m["v_tcp_tan_p95_mps"] = float(np.percentile(vt_e, 95))
+                m["v_tcp_tan_err_p50_mps"] = float(np.median(vtan_err_arr[:, e]))
+                m["v_tcp_tan_err_p95_mps"] = float(np.percentile(vtan_err_arr[:, e], 95))
+                m["tcp_x_b_mean_m"] = float(tcpx_arr[:, e].mean())
+                m["tcp_x_b_span_mm"] = float((tcpx_arr[:, e].max() - tcpx_arr[:, e].min()) * 1000.0)
+                if vest_err_arr is not None:
+                    m["v_est_err_p50_mps"] = float(np.median(vest_err_arr[:, e]))
                 env_metrics.append(m)
 
             surv = [m for m in env_metrics if m["resets"] == 0]
@@ -321,8 +386,17 @@ def main() -> int:
                 "tool_fz_peak_n": float(max(m["tool_fz_peak_n"] for m in pool)),
                 "axis_p50_deg": _med([m["gun_axis_p50_deg"] for m in pool]),
                 "clr_min_mm": float(min(m["min_rod_clearance_mm"] for m in pool)),
+                "v_tan_mean_mps": _mean([m["v_tcp_tan_mean_mps"] for m in pool]),
+                "v_tan_std_mps": _med([m["v_tcp_tan_std_mps"] for m in pool]),
+                "v_tan_cv_pct": _med([m["v_tcp_tan_cv_pct"] for m in pool]),
+                "v_tan_err_p50_mps": _med([m["v_tcp_tan_err_p50_mps"] for m in pool]),
+                "v_tan_err_p95_mps": _med([m["v_tcp_tan_err_p95_mps"] for m in pool]),
+                "tcp_x_b_mean_m": _mean([m["tcp_x_b_mean_m"] for m in pool]),
+                "tcp_x_b_span_mm": _med([m["tcp_x_b_span_mm"] for m in pool]),
                 "envs": env_metrics,
             }
+            if vest_err_arr is not None:
+                summary["v_est_err_p50_mps"] = _med([m["v_est_err_p50_mps"] for m in pool])
             if mode == "move":
                 summary["move_gain"] = _med([m.get("move_amplitude_gain") for m in pool])
                 summary["move_phase_deg"] = _med([m.get("move_phase_lag_deg") for m in pool])
@@ -331,7 +405,9 @@ def main() -> int:
             rst = f" RST[{','.join(summary['resets_detail'])}]" if summary["resets_detail"] else ""
             print(
                 f"  [{mode:9s}] surv={summary['survived']}/{n_envs} vx={summary['vx_mps']:.3f} "
-                f"bz={summary['bz_p2p_mm']:.1f}mm beat={summary['beat']:.2f} rep={summary['rep_pct']:.1f}% "
+                f"v_tan={summary['v_tan_mean_mps']:.3f}±{summary['v_tan_std_mps']:.3f}(CV={summary['v_tan_cv_pct']:.1f}%) "
+                f"x_b={summary['tcp_x_b_mean_m']:.3f}({summary['tcp_x_b_span_mm']:.0f}mm) "
+                f"bz={summary['bz_p2p_mm']:.1f}mm beat={summary['beat']:.2f} "
                 f"lat={summary['lat_p50_mm']:.1f}/{summary['lat_p95_mm']:.1f}mm "
                 f"z={summary['z_p50_mm']:.1f}/{summary['z_p95_mm']:.1f}mm "
                 f"rim={summary['rim_mean_mm']:.1f}(min {summary['rim_min_mm']:.1f})mm "

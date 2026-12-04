@@ -76,5 +76,23 @@ def vf1_privileged_line_state(
     return torch.cat((cmd.true_perp_b, cmd.tcp_bias_b), dim=-1)
 
 
+def vf4_tcp_speed_obs(
+    env: ManagerBasedEnv,
+    command_name: str = "ee_target",
+) -> torch.Tensor:
+    """3D onboard tangential TCP velocity closed-loop obs: [e_v_tan*4, I_v_tan*20, x_stroke_rel]."""
+    cmd = env.command_manager.get_term(command_name)
+    return cmd.vf4_speed_obs.clone()
+
+
+def vf4_privileged_speed_state(
+    env: ManagerBasedEnv,
+    command_name: str = "ee_target",
+) -> torch.Tensor:
+    """2D privileged critic observation: [v_tcp_tan_true, v_tcp_tan_est - v_tcp_tan_true] (m/s)."""
+    cmd = env.command_manager.get_term(command_name)
+    return cmd.vf4_priv_speed_state.clone()
+
+
 
 

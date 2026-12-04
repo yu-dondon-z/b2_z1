@@ -384,6 +384,7 @@ class AMP_OnPolicyRunner:
                 "b2_ar5_ve1_staged_amp",
                 "b2_ar5_vf1_closed_loop_amp",
                 "b2_ar5_vf3_split_closed_loop_amp",
+                "b2_ar5_vf4_constant_speed_amp",
             }:
                 self._ve1_pin_locked_std()
 
@@ -616,6 +617,17 @@ class AMP_OnPolicyRunner:
                 vf3_source_checkpoint=deepcopy(getattr(self, "vf3_source_checkpoint", None)),
                 **{name: deepcopy(getattr(cfg, name)) for name in (
                     "vf3_stage_profile", "vf3_speed_profile", "vd12_geometry_profile")},
+            )
+        if experiment_name == "b2_ar5_vf4_constant_speed_amp":
+            from b2_z1.assets.vf4_contract import validate_environment as validate_vf4_environment
+
+            cfg = self.env.unwrapped.cfg
+            validate_vf4_environment(cfg)
+            saved_dict.update(
+                vd5_curriculum_state=capture_vd5_curriculum_state(self.env),
+                vf4_source_checkpoint=deepcopy(getattr(self, "vf4_source_checkpoint", None)),
+                **{name: deepcopy(getattr(cfg, name)) for name in (
+                    "vf4_stage_profile", "vf4_speed_profile", "vd12_geometry_profile")},
             )
         if experiment_name in {"b2_z1_vd20_alignment_amp", "b2_z1_vd21_split_velocity_amp"}:
             if experiment_name == "b2_z1_vd21_split_velocity_amp":
@@ -863,6 +875,53 @@ class AMP_OnPolicyRunner:
                     stage=(loaded_dict.get("vf3_stage_profile") or {}).get("stage_key"),
                     iteration=loaded_dict["iter"],
                     transfer_mode="vf3_stage_transfer",
+                )
+        is_vf4 = self.cfg.get("experiment_name") == "b2_ar5_vf4_constant_speed_amp"
+        vf4_from_vf3 = False
+        if is_vf4:
+            from hashlib import sha256
+            from pathlib import Path
+
+            if any((legacy_curriculum is not None, migrate_vd5_startup, migrate_vd6, migrate_vd7,
+                    migrate_vd8, migrate_vd9, migrate_vd11, migrate_vd12, migrate_vd13,
+                    migrate_vd14, migrate_vd15, migrate_vd16, migrate_vd19, migrate_vd20,
+                    migrate_vd21, migrate_vd22)):
+                raise ValueError("VF4 cannot use historical VD migration flags")
+            src_exp = loaded_dict.get("training_experiment_name")
+            if src_exp not in {"b2_ar5_vf4_constant_speed_amp", "b2_ar5_vf3_split_closed_loop_amp"}:
+                raise ValueError(
+                    f"VF4 requires a VF4 or VF3 checkpoint, got {src_exp!r}"
+                )
+            if src_exp == "b2_ar5_vf3_split_closed_loop_amp":
+                if load_optimizer or restore_curriculum:
+                    raise ValueError(
+                        "VF3 -> VF4 warm start requires --vf4-from (fresh optimizer, no curriculum restore)"
+                    )
+                vf4_from_vf3 = True
+                self.vf4_source_checkpoint = dict(
+                    path=str(Path(path).resolve()),
+                    sha256=sha256(Path(path).read_bytes()).hexdigest(),
+                    experiment=src_exp,
+                    stage=(loaded_dict.get("vf3_stage_profile") or {}).get("stage_key"),
+                    iteration=loaded_dict["iter"],
+                    transfer_mode="split_leg66_arm77_from_vf3_74d",
+                )
+            elif restore_curriculum:
+                if loaded_dict.get("vf4_stage_profile") != self.env.unwrapped.cfg.vf4_stage_profile:
+                    raise ValueError(
+                        "VF4 same-stage --resume requires matching vf4_stage_profile; use --vf4-from for stage transfer"
+                    )
+                restore_vd5_curriculum_state(self.env, loaded_dict["vd5_curriculum_state"])
+                self.vf4_source_checkpoint = loaded_dict.get("vf4_source_checkpoint")
+                restore_curriculum = False
+            else:
+                self.vf4_source_checkpoint = dict(
+                    path=str(Path(path).resolve()),
+                    sha256=sha256(Path(path).read_bytes()).hexdigest(),
+                    experiment=src_exp,
+                    stage=(loaded_dict.get("vf4_stage_profile") or {}).get("stage_key"),
+                    iteration=loaded_dict["iter"],
+                    transfer_mode="vf4_stage_transfer",
                 )
         is_vd21 = self.cfg.get("experiment_name") == "b2_z1_vd21_split_velocity_amp"
         if migrate_vd21 and not is_vd21:
@@ -1146,8 +1205,16 @@ class AMP_OnPolicyRunner:
                 "[INFO] VF3 warm start: remapped VE1 (73D/105D) -> VF3 SplitLegArm "
                 "(leg 66->12 zero-leakage, arm 74->7 damped proportional, critic 112->1)"
             )
+        if vf4_from_vf3:
+            from b2_z1.rsl_rl.utils.vf1_transfer import remap_vf3_to_vf4_state_dict
+
+            model_state = remap_vf3_to_vf4_state_dict(model_state)
+            print(
+                "[INFO] VF4 warm start: expanded VF3 SplitLegArm (74D/112D) -> VF4 "
+                "(leg 66->12 verbatim, arm 77->7 zero-init speed columns, critic 117->1)"
+            )
         resumed_training = self.alg.policy.load_state_dict(model_state)
-        if (is_ve1 or is_vf1 or is_vf3) and not load_optimizer:
+        if (is_ve1 or is_vf1 or is_vf3 or is_vf4) and not load_optimizer:
             from b2_z1.assets.ve1_contract import TRANSFER_MAX_STD
 
             if is_ve1 and os.environ.get("VE1_ZERO_LATERAL_HEAD") == "1":
@@ -1168,7 +1235,7 @@ class AMP_OnPolicyRunner:
             self._ve1_pin_locked_std(clamp_max=TRANSFER_MAX_STD)
             std = getattr(self.alg.policy, "std", None)
             if std is not None:
-                tag = "VF3" if is_vf3 else ("VF1" if is_vf1 else "VE1")
+                tag = "VF4" if is_vf4 else ("VF3" if is_vf3 else ("VF1" if is_vf1 else "VE1"))
                 print(
                     f"[INFO] {tag} transfer: clamped policy std <= {TRANSFER_MAX_STD:.2f} "
                     f"(mean={std.mean().item():.3f}, max={std.max().item():.3f}, "
