@@ -1,0 +1,89 @@
+[
+ {
+  "seq": 43,
+  "tag": "trim2",
+  "kind": "noisy",
+  "ok": true,
+  "why": "ok",
+  "front": true,
+  "pause_eligible": false,
+  "support_m": 0.4259292895227961,
+  "depth_ratio": 1.0,
+  "mask_area": 8384,
+  "near_area": 1772,
+  "components": [
+   [
+    {
+     "x": 361,
+     "y": 49,
+     "w": 23,
+     "h": 423,
+     "pixels": 8199,
+     "good": 412,
+     "width": 20.0,
+     "strip": true,
+     "anchor": true
+    }
+   ]
+  ],
+  "file": "trim2_noisy_43.png"
+ },
+ {
+  "seq": 44,
+  "tag": "trim2",
+  "kind": "noisy",
+  "ok": true,
+  "why": "ok",
+  "front": true,
+  "pause_eligible": false,
+  "support_m": 0.4353859596453313,
+  "depth_ratio": 1.0,
+  "mask_area": 8959,
+  "near_area": 1774,
+  "components": [
+   [
+    {
+     "x": 373,
+     "y": 8,
+     "w": 24,
+     "h": 464,
+     "pixels": 8699,
+     "good": 420,
+     "width": 20.0,
+     "strip": true,
+     "anchor": true
+    }
+   ]
+  ],
+  "file": "trim2_noisy_44.png"
+ },
+ {
+  "seq": 45,
+  "tag": "trim2",
+  "kind": "noisy",
+  "ok": true,
+  "why": "ok",
+  "front": true,
+  "pause_eligible": false,
+  "support_m": 0.4220347602854609,
+  "depth_ratio": 1.0,
+  "mask_area": 8786,
+  "near_area": 1782,
+  "components": [
+   [
+    {
+     "x": 363,
+     "y": 8,
+     "w": 22,
+     "h": 464,
+     "pixels": 8596,
+     "good": 417,
+     "width": 20.0,
+     "strip": true,
+     "anchor": true
+    }
+   ]
+  ],
+  "file": "trim2_noisy_45.png"
+ }
+]

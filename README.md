@@ -1,8 +1,25 @@
 # VD25 · Unitree B2 + Z1 双分支闭环跟踪
 
-本分支保存离线训练方法、导出的权重和 MuJoCo 复现实验。实机仍为 [VD24 R5R](https://github.com/yu-dondon-z/rl_sar_b2_z1_v1/tree/VD24)。VD25 没有实机入口，禁止把这里的权重直接替换进 VD24。
+本分支保存离线训练方法、导出的权重和 MuJoCo 复现实验。归档的上次实机版本为 [VD24 R5R](https://github.com/yu-dondon-z/rl_sar_b2_z1_v1/tree/VD24)。VD25 没有实机入口，禁止把这里的权重直接替换进 VD24。
 
 [训练配方](scripts/diagnostics/vd25_split/recipe.py) · [闭环与输入](scripts/diagnostics/vd25_split/README.md) · [高度反馈](scripts/diagnostics/vd25_height/README.md) · [候选说明](outputs/vd25_height_20261222/candidate.json) · [完整流程视频](outputs/vd25_height_20261222/media/trim2_cycle.mp4) · [原 VF4 文档](README_VF4.md)
+
+## 本轮仿真结果
+
+[完整报告](outputs/vd25_start_20261223/REPORT.md) · [离线交互看板](outputs/vd25_start_20261223/index.html) · [运行与复核](scripts/diagnostics/vd25_start/README.md) · [93.72 秒完整流程](outputs/vd25_start_20261223/media/vd25_long.mp4) · [VD24 与 VD25 分屏](outputs/vd25_start_20261223/media/vd25_legacy.mp4) · [后摄模糊和深度空洞](outputs/vd25_start_20261223/media/vd25_optics.mp4)
+
+[![VD25 的 60 秒行走回放，点击打开视频文件](outputs/vd25_start_20261223/media/vd25_long.jpg)](outputs/vd25_start_20261223/media/vd25_long.mp4)
+
+本轮候选 `bend4` 沿用已训练的双分支权重，调整仿真接管时的测高反馈、前摄弯道搜索和后摄近段提取。与上一轮 `trim2` 相比，主测试走完从 98/100 提高到 100/100，走完且高度合格从 39/100 提高到 49/100。60 秒长测 10/10 走完且高度合格。后摄模糊、纸套深度空洞叠加时，新增的 60 条弯道有 58 条走完，高度通过为 0/60。
+
+高度要求为至少 80% 计分帧的管口下缘离地 35–55 mm。使用模拟手柄定时停车。无出料与自动找终点测试。真机相机与枪口几何关系仍需独立测量。
+
+用系统浏览器打开克隆后的 `outputs/vd25_start_20261223/index.html`。本地页面提供七段视频、工况筛选、逐局曲线、脚底载荷与 100 Hz 采样表。GitHub 网页仅显示 HTML 源码。在仓库根目录可直接验证发布文件和逐帧计数。
+
+```bash
+python scripts/diagnostics/vd25_start/verify_release.py
+python scripts/diagnostics/vd25_start/recount.py
+```
 
 ## 训练了什么
 
@@ -55,4 +72,4 @@ trim2 主测试 10 种条件，每种 10 次，98/100 按计划停车并完成�
 
 - 离线准备脚本校验输入，恢复模拟场景和 R5j 仿真所需子集，用冻结的 R5R 和补丁重建 R5S。只运行编译器、仿真及文件检查。准备过程无需连接 PC4。不要启动基准包内的实机程序。
 - 旧框架只从现场提取一次初始关节标定和相机变换。这里固化为 [标定参数](scripts/diagnostics/vd25_calibration.json)，采用相同的仿真调度。常规左弯与偏低安装两条复跑分别对比了轨迹、图像识别、保护和摘要。两份输出目录与原工作区逐文件一致。
-- 训练仓库提供仿真检测样本、二值及分类掩码、测试输入与统计。未上传原始现场录像和日志。完整现场复盘、固定现场录像回放、原始所有工况的逐帧日志和浏览器报告需要工作站原存档。与实拍表面有关的一个测试会在缺少存档时明确跳过。其余 39 项测试在干净目录通过。
+- 训练仓库提供仿真检测样本、二值及分类掩码、测试输入与统计。未上传原始现场录像和日志。完整现场复盘、固定现场录像回放、原始所有工况的逐帧日志和浏览器报告需要工作站原存档。与实拍表面有关的一个测试会在缺少存档时明确跳过。之前两阶段的其余 39 项测试与本轮新增的 24 项测试在干净目录通过。

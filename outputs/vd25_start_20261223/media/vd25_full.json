@@ -1,0 +1,85 @@
+{
+ "file": "vd25_full.mp4",
+ "width": 1600,
+ "height": 900,
+ "frames": 1292,
+ "fps": 25,
+ "seconds": 51.68,
+ "bytes": 4782977,
+ "sha256": "ae16138189124d2fb8635f0d8728559d4299dde86ecd082539c61eae8e581c46",
+ "trials": [
+  {
+   "identical": true,
+   "profile": "left",
+   "tag": "bend4",
+   "tests": {
+    "qpos": [
+     "qpos",
+     "fps"
+    ],
+    "contacts": [
+     "t",
+     "load",
+     "speed",
+     "gap",
+     "foot_height",
+     "base",
+     "tip"
+    ],
+    "velocity": [
+     "time",
+     "seq",
+     "input",
+     "speed"
+    ],
+    "feet": [
+     "t",
+     "q",
+     "n",
+     "cmd",
+     "tool",
+     "world_feet",
+     "world_tcp",
+     "qd",
+     "requested"
+    ],
+    "velocity_gt": [
+     "time",
+     "tip",
+     "vec"
+    ]
+   },
+   "seed": 2568,
+   "pre_ticks": 8120,
+   "frames": 71,
+   "pre_gap_mm": 66.82074389992607,
+   "front_valid": 71,
+   "rear_valid": 66,
+   "extension": 0,
+   "reference": "pair_bend4/end/bend4/offset_+0/long_04",
+   "actor": "dbdf49030fc82e0641d2e51a18296b05f5ec5f588ebc5d4acd344596d41fad2e",
+   "start_s": 16.240000000000002,
+   "stop_s": 18.006,
+   "stop_reason": "X",
+   "events": {
+    "prone": 0.0,
+    "pre_stand": 1.6,
+    "standing_up": 2.6,
+    "stand_settle": 4.62,
+    "standing": 6.62,
+    "arm_prepare_vd22": 7.62,
+    "hover": 13.22,
+    "tracking": 16.240000000000002,
+    "braking": 34.246,
+    "return_stand": 35.486000000000004,
+    "stopped": 38.496,
+    "arm_return_vd22": 40.032000000000004,
+    "lowering": 45.672000000000004,
+    "prone_hold": 50.672000000000004
+   },
+   "min_mm": 33.07453348300535,
+   "hit": 67.22257857601026,
+   "length_s": 51.68
+  }
+ ]
+}

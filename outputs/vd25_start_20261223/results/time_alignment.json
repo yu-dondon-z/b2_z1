@@ -1,0 +1,53 @@
+{
+ "frames": 33,
+ "matched": 23,
+ "chosen": [
+  {
+   "basis": "metadata",
+   "shift": 0,
+   "fit_mm": 28.9897,
+   "fit_95": 45.1321,
+   "fit_mean": 27.850347,
+   "fit_n": 8,
+   "fit_arc": 29.9076,
+   "later_mm": 38.7151,
+   "later_95": 46.5172,
+   "later_mean": 31.181081,
+   "later_n": 15,
+   "later_arc": 47.7724
+  },
+  {
+   "basis": "host",
+   "shift": -220,
+   "fit_mm": 20.5703,
+   "fit_95": 41.7949,
+   "fit_mean": 23.260125,
+   "fit_n": 8,
+   "fit_arc": 24.8195,
+   "later_mm": 25.8096,
+   "later_95": 54.6241,
+   "later_mean": 30.125264,
+   "later_n": 15,
+   "later_arc": 34.799
+  },
+  {
+   "basis": "device",
+   "shift": -220,
+   "fit_mm": 20.5871,
+   "fit_95": 41.7695,
+   "fit_mean": 23.261096,
+   "fit_n": 8,
+   "fit_arc": 24.8643,
+   "later_mm": 25.7554,
+   "later_95": 54.5853,
+   "later_mean": 30.128712,
+   "later_n": 15,
+   "later_arc": 34.7432
+  }
+ ],
+ "ts_note": "Host reception and Z1 reply, neither is an independently measured exposure time.",
+ "host_to_z1_ms95": 2.5982,
+ "nearest_sample_ms95": 10.0272,
+ "joint_abs95_rad": 0.0057,
+ "host_device_jitter95_ms": 2.8074
+}

@@ -1,0 +1,24 @@
+{
+ "file": "vd25_optics.mp4",
+ "width": 1600,
+ "height": 900,
+ "fps": 25,
+ "frames": 525,
+ "seconds": 21.0,
+ "sha256": "57b2cf8615410c6265b56f554d77e0a294bcf0eefbf0525ae9fc594b4e4033a1",
+ "bytes": 1002508,
+ "trials": [
+  {
+   "seed": 96310,
+   "tag": "bend4",
+   "identical": true,
+   "contact": "19369726325148653595059e3294023a669414a3cb1bf5279b29d0ac691bde1e",
+   "decisions": "fc2aaa02f02627839e095981ca8704daa793ef64dc235ae7119a4ea4292b5e89",
+   "sensor": "668fd9f4f68d1d3f537a4619f917d31d0f59dc026f081ee6b72c64ed85d93c1c",
+   "hold_s": 3.0,
+   "seq": 34,
+   "capture_s": 6.9040000000000035,
+   "mp4_s": 6.92
+  }
+ ]
+}

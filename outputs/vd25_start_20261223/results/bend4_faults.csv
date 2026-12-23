@@ -1,0 +1,17 @@
+﻿variant,model,mode,calls,file,reason,end,guarded,stop
+trim2,end,fault_missing_static,0,fault_missing_static_trim2/end/trim2/offset_+0/long_00,rear floor depth insufficient,rejected,True,
+bend4,end,fault_missing_static,0,fault_missing_static_bend4/end/bend4/offset_+0/long_00,rear floor depth insufficient,rejected,True,
+trim2,end,fault_moving_static,0,fault_moving_static_trim2/end/trim2/offset_+0/long_00,waiting for stationary hover,rejected,True,
+bend4,end,fault_moving_static,0,fault_moving_static_bend4/end/bend4/offset_+0/long_00,waiting for stationary hover,rejected,True,
+trim2,end,fault_arm_unsteady,0,fault_arm_unsteady_trim2/end/trim2/offset_+0/long_00,waiting for stationary hover,rejected,True,
+bend4,end,fault_arm_unsteady,0,fault_arm_unsteady_bend4/end/bend4/offset_+0/long_00,waiting for stationary hover,rejected,True,
+trim2,end,fault_old_static,0,fault_old_static_trim2/end/trim2/offset_+0/long_00,no time-matched feedback,rejected,True,
+bend4,end,fault_old_static,0,fault_old_static_bend4/end/bend4/offset_+0/long_00,no time-matched feedback,rejected,True,
+trim2,end,fault_verification_depth,0,fault_verification_depth_trim2/end/trim2/offset_+0/long_00,held-out floor check failed,rejected,True,
+bend4,end,fault_verification_depth,0,fault_verification_depth_bend4/end/bend4/offset_+0/long_00,held-out floor check failed,rejected,True,
+trim2,end,fault_missing_moving,222,fault_missing_moving_trim2/end/trim2/offset_+0/long_00,vision_or_original_stop,prone_hold,True,4.566
+bend4,end,fault_missing_moving,222,fault_missing_moving_bend4/end/bend4/offset_+0/long_00,vision_or_original_stop,prone_hold,True,4.566
+trim2,end,fault_misaligned,222,fault_misaligned_trim2/end/trim2/offset_+0/long_00,vision_or_original_stop,prone_hold,True,4.566
+bend4,end,fault_misaligned,222,fault_misaligned_bend4/end/bend4/offset_+0/long_00,vision_or_original_stop,prone_hold,True,4.566
+trim2,end,fault_camera_reset,222,fault_camera_reset_trim2/end/trim2/offset_+0/long_00,vision_or_original_stop,prone_hold,True,4.566
+bend4,end,fault_camera_reset,222,fault_camera_reset_bend4/end/bend4/offset_+0/long_00,vision_or_original_stop,prone_hold,True,4.566

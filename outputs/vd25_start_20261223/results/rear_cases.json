@@ -1,0 +1,66 @@
+[
+ {
+  "kind": "noisy",
+  "base": {
+   "from_row": 21,
+   "to_row": 40,
+   "step": 19,
+   "good_rows": 446,
+   "median_width": 20.0,
+   "status": "measured",
+   "first": 96,
+   "last": 471,
+   "rows": 376,
+   "contrast": 106.0
+  },
+  "measured_m": 0.37808194951049706,
+  "depth_ratio": 1.0,
+  "extra_bottom_rejected": 704,
+  "sha256": "5f1e2bf8f36dc221bc6ee06da6070788f7ca12a808692fe60cf5c35bb5696bc1",
+  "n": 120,
+  "selected": 0,
+  "counts": {
+   "unmeasured center": 20,
+   "unsupported center": 30,
+   "weak contrast": 10,
+   "competing pixels": 9,
+   "extent": 1,
+   "multiple or no strips": 29,
+   "bottom missing": 11,
+   "no single narrowed end": 9,
+   "unsupported lower section": 1
+  }
+ },
+ {
+  "kind": "interrupted",
+  "base": {
+   "from_row": 21,
+   "to_row": 49,
+   "step": 28,
+   "good_rows": 425,
+   "median_width": 20.0,
+   "status": "measured",
+   "first": 96,
+   "last": 471,
+   "rows": 376,
+   "contrast": 106.0
+  },
+  "measured_m": 0.37120083226173334,
+  "depth_ratio": 1.0,
+  "extra_bottom_rejected": 704,
+  "sha256": "9a6d7fca1a88950caf571412df703bd21249f79981db05119cdbe38ed330bfe3",
+  "n": 120,
+  "selected": 0,
+  "counts": {
+   "unmeasured center": 20,
+   "unsupported center": 30,
+   "weak contrast": 10,
+   "competing pixels": 9,
+   "extent": 1,
+   "multiple or no strips": 29,
+   "bottom missing": 11,
+   "no single narrowed end": 9,
+   "unsupported lower section": 1
+  }
+ }
+]

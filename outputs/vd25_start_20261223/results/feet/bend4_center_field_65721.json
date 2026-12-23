@@ -1,0 +1,22 @@
+{
+ "seed": 65721,
+ "variant": "bend4",
+ "stop_s": 18.008,
+ "group": "reserved_bend4",
+ "rapid_chain": 1,
+ "matched_100hz": true,
+ "returns": [
+  {
+   "foot": "RL",
+   "first_s": 18.344,
+   "second_s": 18.406,
+   "delta_ms": 62,
+   "after_stop_s": 0.336,
+   "first_min_mm": -0.4680208350051618,
+   "first_load_n": 93.21104118501964,
+   "second_load_n": 166.48332151168324,
+   "lift_mm": 12.507966075122335,
+   "above_10_ms": 18
+  }
+ ]
+}

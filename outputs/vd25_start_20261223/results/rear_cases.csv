@@ -1,0 +1,241 @@
+﻿kind,change,case,status,selected
+noisy,depth_missing,0,unmeasured center,False
+noisy,depth_missing,1,unmeasured center,False
+noisy,depth_missing,2,unmeasured center,False
+noisy,depth_missing,3,unmeasured center,False
+noisy,depth_missing,4,unmeasured center,False
+noisy,depth_missing,5,unmeasured center,False
+noisy,depth_missing,6,unmeasured center,False
+noisy,depth_missing,7,unmeasured center,False
+noisy,depth_missing,8,unmeasured center,False
+noisy,depth_missing,9,unmeasured center,False
+noisy,depth_nan,0,unmeasured center,False
+noisy,depth_nan,1,unmeasured center,False
+noisy,depth_nan,2,unmeasured center,False
+noisy,depth_nan,3,unmeasured center,False
+noisy,depth_nan,4,unmeasured center,False
+noisy,depth_nan,5,unmeasured center,False
+noisy,depth_nan,6,unmeasured center,False
+noisy,depth_nan,7,unmeasured center,False
+noisy,depth_nan,8,unmeasured center,False
+noisy,depth_nan,9,unmeasured center,False
+noisy,roi_lost,0,unsupported center,False
+noisy,roi_lost,1,unsupported center,False
+noisy,roi_lost,2,unsupported center,False
+noisy,roi_lost,3,unsupported center,False
+noisy,roi_lost,4,unsupported center,False
+noisy,roi_lost,5,unsupported center,False
+noisy,roi_lost,6,unsupported center,False
+noisy,roi_lost,7,unsupported center,False
+noisy,roi_lost,8,unsupported center,False
+noisy,roi_lost,9,unsupported center,False
+noisy,blocked,0,unsupported center,False
+noisy,blocked,1,unsupported center,False
+noisy,blocked,2,unsupported center,False
+noisy,blocked,3,unsupported center,False
+noisy,blocked,4,unsupported center,False
+noisy,blocked,5,unsupported center,False
+noisy,blocked,6,unsupported center,False
+noisy,blocked,7,unsupported center,False
+noisy,blocked,8,unsupported center,False
+noisy,blocked,9,unsupported center,False
+noisy,raw_missing,0,unsupported center,False
+noisy,raw_missing,1,unsupported center,False
+noisy,raw_missing,2,unsupported center,False
+noisy,raw_missing,3,unsupported center,False
+noisy,raw_missing,4,unsupported center,False
+noisy,raw_missing,5,unsupported center,False
+noisy,raw_missing,6,unsupported center,False
+noisy,raw_missing,7,unsupported center,False
+noisy,raw_missing,8,unsupported center,False
+noisy,raw_missing,9,unsupported center,False
+noisy,no_contrast,0,weak contrast,False
+noisy,no_contrast,1,weak contrast,False
+noisy,no_contrast,2,weak contrast,False
+noisy,no_contrast,3,weak contrast,False
+noisy,no_contrast,4,weak contrast,False
+noisy,no_contrast,5,weak contrast,False
+noisy,no_contrast,6,weak contrast,False
+noisy,no_contrast,7,weak contrast,False
+noisy,no_contrast,8,weak contrast,False
+noisy,no_contrast,9,weak contrast,False
+noisy,cross,0,competing pixels,False
+noisy,cross,1,competing pixels,False
+noisy,cross,2,competing pixels,False
+noisy,cross,3,competing pixels,False
+noisy,cross,4,competing pixels,False
+noisy,cross,5,competing pixels,False
+noisy,cross,6,competing pixels,False
+noisy,cross,7,competing pixels,False
+noisy,cross,8,competing pixels,False
+noisy,cross,9,extent,False
+noisy,parallel,0,multiple or no strips,False
+noisy,parallel,1,multiple or no strips,False
+noisy,parallel,2,multiple or no strips,False
+noisy,parallel,3,multiple or no strips,False
+noisy,parallel,4,multiple or no strips,False
+noisy,parallel,5,multiple or no strips,False
+noisy,parallel,6,multiple or no strips,False
+noisy,parallel,7,multiple or no strips,False
+noisy,parallel,8,multiple or no strips,False
+noisy,parallel,9,multiple or no strips,False
+noisy,blank,0,multiple or no strips,False
+noisy,blank,1,multiple or no strips,False
+noisy,blank,2,multiple or no strips,False
+noisy,blank,3,multiple or no strips,False
+noisy,blank,4,multiple or no strips,False
+noisy,blank,5,multiple or no strips,False
+noisy,blank,6,multiple or no strips,False
+noisy,blank,7,multiple or no strips,False
+noisy,blank,8,multiple or no strips,False
+noisy,blank,9,multiple or no strips,False
+noisy,real_gap,0,multiple or no strips,False
+noisy,real_gap,1,multiple or no strips,False
+noisy,real_gap,2,multiple or no strips,False
+noisy,real_gap,3,multiple or no strips,False
+noisy,real_gap,4,multiple or no strips,False
+noisy,real_gap,5,multiple or no strips,False
+noisy,real_gap,6,multiple or no strips,False
+noisy,real_gap,7,multiple or no strips,False
+noisy,real_gap,8,multiple or no strips,False
+noisy,real_gap,9,bottom missing,False
+noisy,split,0,no single narrowed end,False
+noisy,split,1,no single narrowed end,False
+noisy,split,2,no single narrowed end,False
+noisy,split,3,no single narrowed end,False
+noisy,split,4,no single narrowed end,False
+noisy,split,5,no single narrowed end,False
+noisy,split,6,no single narrowed end,False
+noisy,split,7,no single narrowed end,False
+noisy,split,8,no single narrowed end,False
+noisy,split,9,unsupported lower section,False
+noisy,bottom_lost,0,bottom missing,False
+noisy,bottom_lost,1,bottom missing,False
+noisy,bottom_lost,2,bottom missing,False
+noisy,bottom_lost,3,bottom missing,False
+noisy,bottom_lost,4,bottom missing,False
+noisy,bottom_lost,5,bottom missing,False
+noisy,bottom_lost,6,bottom missing,False
+noisy,bottom_lost,7,bottom missing,False
+noisy,bottom_lost,8,bottom missing,False
+noisy,bottom_lost,9,bottom missing,False
+interrupted,depth_missing,0,unmeasured center,False
+interrupted,depth_missing,1,unmeasured center,False
+interrupted,depth_missing,2,unmeasured center,False
+interrupted,depth_missing,3,unmeasured center,False
+interrupted,depth_missing,4,unmeasured center,False
+interrupted,depth_missing,5,unmeasured center,False
+interrupted,depth_missing,6,unmeasured center,False
+interrupted,depth_missing,7,unmeasured center,False
+interrupted,depth_missing,8,unmeasured center,False
+interrupted,depth_missing,9,unmeasured center,False
+interrupted,depth_nan,0,unmeasured center,False
+interrupted,depth_nan,1,unmeasured center,False
+interrupted,depth_nan,2,unmeasured center,False
+interrupted,depth_nan,3,unmeasured center,False
+interrupted,depth_nan,4,unmeasured center,False
+interrupted,depth_nan,5,unmeasured center,False
+interrupted,depth_nan,6,unmeasured center,False
+interrupted,depth_nan,7,unmeasured center,False
+interrupted,depth_nan,8,unmeasured center,False
+interrupted,depth_nan,9,unmeasured center,False
+interrupted,roi_lost,0,unsupported center,False
+interrupted,roi_lost,1,unsupported center,False
+interrupted,roi_lost,2,unsupported center,False
+interrupted,roi_lost,3,unsupported center,False
+interrupted,roi_lost,4,unsupported center,False
+interrupted,roi_lost,5,unsupported center,False
+interrupted,roi_lost,6,unsupported center,False
+interrupted,roi_lost,7,unsupported center,False
+interrupted,roi_lost,8,unsupported center,False
+interrupted,roi_lost,9,unsupported center,False
+interrupted,blocked,0,unsupported center,False
+interrupted,blocked,1,unsupported center,False
+interrupted,blocked,2,unsupported center,False
+interrupted,blocked,3,unsupported center,False
+interrupted,blocked,4,unsupported center,False
+interrupted,blocked,5,unsupported center,False
+interrupted,blocked,6,unsupported center,False
+interrupted,blocked,7,unsupported center,False
+interrupted,blocked,8,unsupported center,False
+interrupted,blocked,9,unsupported center,False
+interrupted,raw_missing,0,unsupported center,False
+interrupted,raw_missing,1,unsupported center,False
+interrupted,raw_missing,2,unsupported center,False
+interrupted,raw_missing,3,unsupported center,False
+interrupted,raw_missing,4,unsupported center,False
+interrupted,raw_missing,5,unsupported center,False
+interrupted,raw_missing,6,unsupported center,False
+interrupted,raw_missing,7,unsupported center,False
+interrupted,raw_missing,8,unsupported center,False
+interrupted,raw_missing,9,unsupported center,False
+interrupted,no_contrast,0,weak contrast,False
+interrupted,no_contrast,1,weak contrast,False
+interrupted,no_contrast,2,weak contrast,False
+interrupted,no_contrast,3,weak contrast,False
+interrupted,no_contrast,4,weak contrast,False
+interrupted,no_contrast,5,weak contrast,False
+interrupted,no_contrast,6,weak contrast,False
+interrupted,no_contrast,7,weak contrast,False
+interrupted,no_contrast,8,weak contrast,False
+interrupted,no_contrast,9,weak contrast,False
+interrupted,cross,0,competing pixels,False
+interrupted,cross,1,competing pixels,False
+interrupted,cross,2,competing pixels,False
+interrupted,cross,3,competing pixels,False
+interrupted,cross,4,competing pixels,False
+interrupted,cross,5,competing pixels,False
+interrupted,cross,6,competing pixels,False
+interrupted,cross,7,competing pixels,False
+interrupted,cross,8,competing pixels,False
+interrupted,cross,9,extent,False
+interrupted,parallel,0,multiple or no strips,False
+interrupted,parallel,1,multiple or no strips,False
+interrupted,parallel,2,multiple or no strips,False
+interrupted,parallel,3,multiple or no strips,False
+interrupted,parallel,4,multiple or no strips,False
+interrupted,parallel,5,multiple or no strips,False
+interrupted,parallel,6,multiple or no strips,False
+interrupted,parallel,7,multiple or no strips,False
+interrupted,parallel,8,multiple or no strips,False
+interrupted,parallel,9,multiple or no strips,False
+interrupted,blank,0,multiple or no strips,False
+interrupted,blank,1,multiple or no strips,False
+interrupted,blank,2,multiple or no strips,False
+interrupted,blank,3,multiple or no strips,False
+interrupted,blank,4,multiple or no strips,False
+interrupted,blank,5,multiple or no strips,False
+interrupted,blank,6,multiple or no strips,False
+interrupted,blank,7,multiple or no strips,False
+interrupted,blank,8,multiple or no strips,False
+interrupted,blank,9,multiple or no strips,False
+interrupted,real_gap,0,multiple or no strips,False
+interrupted,real_gap,1,multiple or no strips,False
+interrupted,real_gap,2,multiple or no strips,False
+interrupted,real_gap,3,multiple or no strips,False
+interrupted,real_gap,4,multiple or no strips,False
+interrupted,real_gap,5,multiple or no strips,False
+interrupted,real_gap,6,multiple or no strips,False
+interrupted,real_gap,7,multiple or no strips,False
+interrupted,real_gap,8,multiple or no strips,False
+interrupted,real_gap,9,bottom missing,False
+interrupted,split,0,no single narrowed end,False
+interrupted,split,1,no single narrowed end,False
+interrupted,split,2,no single narrowed end,False
+interrupted,split,3,no single narrowed end,False
+interrupted,split,4,no single narrowed end,False
+interrupted,split,5,no single narrowed end,False
+interrupted,split,6,no single narrowed end,False
+interrupted,split,7,no single narrowed end,False
+interrupted,split,8,no single narrowed end,False
+interrupted,split,9,unsupported lower section,False
+interrupted,bottom_lost,0,bottom missing,False
+interrupted,bottom_lost,1,bottom missing,False
+interrupted,bottom_lost,2,bottom missing,False
+interrupted,bottom_lost,3,bottom missing,False
+interrupted,bottom_lost,4,bottom missing,False
+interrupted,bottom_lost,5,bottom missing,False
+interrupted,bottom_lost,6,bottom missing,False
+interrupted,bottom_lost,7,bottom missing,False
+interrupted,bottom_lost,8,bottom missing,False
+interrupted,bottom_lost,9,bottom missing,False

@@ -1,0 +1,158 @@
+{
+ "file": "vd25_comparison.mp4",
+ "width": 1600,
+ "height": 900,
+ "frames": 550,
+ "fps": 25,
+ "seconds": 22.0,
+ "bytes": 2858568,
+ "sha256": "5d50cc02ff6bf6571bceca2e9e7c7580aee15c904c976a901675e1d38bb65435",
+ "trials": [
+  {
+   "identical": true,
+   "profile": "bend",
+   "tag": "trim2",
+   "tests": {
+    "qpos": [
+     "qpos",
+     "fps"
+    ],
+    "contacts": [
+     "t",
+     "load",
+     "speed",
+     "gap",
+     "foot_height",
+     "base",
+     "tip"
+    ],
+    "velocity": [
+     "time",
+     "seq",
+     "input",
+     "speed"
+    ],
+    "feet": [
+     "t",
+     "q",
+     "n",
+     "cmd",
+     "tool",
+     "world_feet",
+     "world_tcp",
+     "qd",
+     "requested"
+    ],
+    "velocity_gt": [
+     "time",
+     "tip",
+     "vec"
+    ]
+   },
+   "seed": 8210,
+   "pre_ticks": 8120,
+   "frames": 51,
+   "pre_gap_mm": 59.30804127550961,
+   "front_valid": 49,
+   "rear_valid": 46,
+   "extension": 0,
+   "reference": "challenge_trim2/recent/trim2/offset_+0/long_00",
+   "actor": "dbdf49030fc82e0641d2e51a18296b05f5ec5f588ebc5d4acd344596d41fad2e",
+   "start_s": 16.240000000000002,
+   "stop_s": 12.082,
+   "stop_reason": "vision_or_original_stop",
+   "events": {
+    "prone": 0.0,
+    "pre_stand": 1.6,
+    "standing_up": 2.6,
+    "stand_settle": 4.62,
+    "standing": 6.62,
+    "arm_prepare_vd22": 7.62,
+    "hover": 13.22,
+    "tracking": 16.240000000000002,
+    "braking": 28.322000000000003,
+    "return_stand": 29.552000000000003,
+    "stopped": 32.57000000000001,
+    "arm_return_vd22": 34.104,
+    "lowering": 39.744,
+    "prone_hold": 44.744
+   },
+   "min_mm": 35.452029735675104,
+   "hit": 79.13223140495867,
+   "length_s": 45.76
+  },
+  {
+   "identical": true,
+   "profile": "bend",
+   "tag": "bend4",
+   "tests": {
+    "qpos": [
+     "qpos",
+     "fps"
+    ],
+    "contacts": [
+     "t",
+     "load",
+     "speed",
+     "gap",
+     "foot_height",
+     "base",
+     "tip"
+    ],
+    "velocity": [
+     "time",
+     "seq",
+     "input",
+     "speed"
+    ],
+    "feet": [
+     "t",
+     "q",
+     "n",
+     "cmd",
+     "tool",
+     "world_feet",
+     "world_tcp",
+     "qd",
+     "requested"
+    ],
+    "velocity_gt": [
+     "time",
+     "tip",
+     "vec"
+    ]
+   },
+   "seed": 8210,
+   "pre_ticks": 8120,
+   "frames": 71,
+   "pre_gap_mm": 59.30804127550961,
+   "front_valid": 71,
+   "rear_valid": 66,
+   "extension": 17,
+   "reference": "challenge_bend4/recent/bend4/offset_+0/long_00",
+   "actor": "dbdf49030fc82e0641d2e51a18296b05f5ec5f588ebc5d4acd344596d41fad2e",
+   "start_s": 16.240000000000002,
+   "stop_s": 18.018,
+   "stop_reason": "X",
+   "events": {
+    "prone": 0.0,
+    "pre_stand": 1.6,
+    "standing_up": 2.6,
+    "stand_settle": 4.62,
+    "standing": 6.62,
+    "arm_prepare_vd22": 7.62,
+    "hover": 13.22,
+    "tracking": 16.240000000000002,
+    "braking": 34.258,
+    "return_stand": 35.488,
+    "stopped": 38.488,
+    "arm_return_vd22": 40.02,
+    "lowering": 45.660000000000004,
+    "prone_hold": 50.660000000000004
+   },
+   "min_mm": 34.021846672229344,
+   "hit": 87.04297626683771,
+   "length_s": 51.64
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+[
+ {
+  "seq": 43,
+  "tag": "bend4",
+  "kind": "noisy",
+  "ok": true,
+  "why": "ok",
+  "front": true,
+  "pause_eligible": false,
+  "support_m": 0.42140707319559306,
+  "depth_ratio": 1.0,
+  "mask_area": 8265,
+  "near_area": 1771,
+  "components": [
+   [
+    {
+     "x": 363,
+     "y": 50,
+     "w": 23,
+     "h": 422,
+     "pixels": 8096,
+     "good": 409,
+     "width": 20.0,
+     "strip": true,
+     "anchor": true
+    }
+   ]
+  ],
+  "file": "bend4_noisy_43.png"
+ },
+ {
+  "seq": 44,
+  "tag": "bend4",
+  "kind": "noisy",
+  "ok": true,
+  "why": "ok",
+  "front": true,
+  "pause_eligible": false,
+  "support_m": 0.37808194951049706,
+  "depth_ratio": 1.0,
+  "mask_area": 8972,
+  "near_area": 1769,
+  "components": [
+   [
+    {
+     "x": 374,
+     "y": 8,
+     "w": 25,
+     "h": 464,
+     "pixels": 8755,
+     "good": 446,
+     "width": 20.0,
+     "strip": false,
+     "anchor": false
+    }
+   ]
+  ],
+  "file": "bend4_noisy_44.png"
+ },
+ {
+  "seq": 45,
+  "tag": "bend4",
+  "kind": "noisy",
+  "ok": true,
+  "why": "ok",
+  "front": true,
+  "pause_eligible": false,
+  "support_m": 0.4200098724800062,
+  "depth_ratio": 1.0,
+  "mask_area": 8691,
+  "near_area": 1775,
+  "components": [
+   [
+    {
+     "x": 364,
+     "y": 8,
+     "w": 24,
+     "h": 464,
+     "pixels": 8503,
+     "good": 415,
+     "width": 20.0,
+     "strip": true,
+     "anchor": true
+    }
+   ]
+  ],
+  "file": "bend4_noisy_45.png"
+ }
+]

@@ -1,0 +1,168 @@
+[
+ {
+  "variant": "trim2",
+  "model": "end",
+  "mode": "fault_missing_static",
+  "calls": 0,
+  "file": "fault_missing_static_trim2/end/trim2/offset_+0/long_00",
+  "reason": "rear floor depth insufficient",
+  "end": "rejected",
+  "guarded": true
+ },
+ {
+  "variant": "bend4",
+  "model": "end",
+  "mode": "fault_missing_static",
+  "calls": 0,
+  "file": "fault_missing_static_bend4/end/bend4/offset_+0/long_00",
+  "reason": "rear floor depth insufficient",
+  "end": "rejected",
+  "guarded": true
+ },
+ {
+  "variant": "trim2",
+  "model": "end",
+  "mode": "fault_moving_static",
+  "calls": 0,
+  "file": "fault_moving_static_trim2/end/trim2/offset_+0/long_00",
+  "reason": "waiting for stationary hover",
+  "end": "rejected",
+  "guarded": true
+ },
+ {
+  "variant": "bend4",
+  "model": "end",
+  "mode": "fault_moving_static",
+  "calls": 0,
+  "file": "fault_moving_static_bend4/end/bend4/offset_+0/long_00",
+  "reason": "waiting for stationary hover",
+  "end": "rejected",
+  "guarded": true
+ },
+ {
+  "variant": "trim2",
+  "model": "end",
+  "mode": "fault_arm_unsteady",
+  "calls": 0,
+  "file": "fault_arm_unsteady_trim2/end/trim2/offset_+0/long_00",
+  "reason": "waiting for stationary hover",
+  "end": "rejected",
+  "guarded": true
+ },
+ {
+  "variant": "bend4",
+  "model": "end",
+  "mode": "fault_arm_unsteady",
+  "calls": 0,
+  "file": "fault_arm_unsteady_bend4/end/bend4/offset_+0/long_00",
+  "reason": "waiting for stationary hover",
+  "end": "rejected",
+  "guarded": true
+ },
+ {
+  "variant": "trim2",
+  "model": "end",
+  "mode": "fault_old_static",
+  "calls": 0,
+  "file": "fault_old_static_trim2/end/trim2/offset_+0/long_00",
+  "reason": "no time-matched feedback",
+  "end": "rejected",
+  "guarded": true
+ },
+ {
+  "variant": "bend4",
+  "model": "end",
+  "mode": "fault_old_static",
+  "calls": 0,
+  "file": "fault_old_static_bend4/end/bend4/offset_+0/long_00",
+  "reason": "no time-matched feedback",
+  "end": "rejected",
+  "guarded": true
+ },
+ {
+  "variant": "trim2",
+  "model": "end",
+  "mode": "fault_verification_depth",
+  "calls": 0,
+  "file": "fault_verification_depth_trim2/end/trim2/offset_+0/long_00",
+  "reason": "held-out floor check failed",
+  "end": "rejected",
+  "guarded": true
+ },
+ {
+  "variant": "bend4",
+  "model": "end",
+  "mode": "fault_verification_depth",
+  "calls": 0,
+  "file": "fault_verification_depth_bend4/end/bend4/offset_+0/long_00",
+  "reason": "held-out floor check failed",
+  "end": "rejected",
+  "guarded": true
+ },
+ {
+  "variant": "trim2",
+  "model": "end",
+  "mode": "fault_missing_moving",
+  "calls": 222,
+  "file": "fault_missing_moving_trim2/end/trim2/offset_+0/long_00",
+  "stop": 4.566,
+  "reason": "vision_or_original_stop",
+  "end": "prone_hold",
+  "guarded": true
+ },
+ {
+  "variant": "bend4",
+  "model": "end",
+  "mode": "fault_missing_moving",
+  "calls": 222,
+  "file": "fault_missing_moving_bend4/end/bend4/offset_+0/long_00",
+  "stop": 4.566,
+  "reason": "vision_or_original_stop",
+  "end": "prone_hold",
+  "guarded": true
+ },
+ {
+  "variant": "trim2",
+  "model": "end",
+  "mode": "fault_misaligned",
+  "calls": 222,
+  "file": "fault_misaligned_trim2/end/trim2/offset_+0/long_00",
+  "stop": 4.566,
+  "reason": "vision_or_original_stop",
+  "end": "prone_hold",
+  "guarded": true
+ },
+ {
+  "variant": "bend4",
+  "model": "end",
+  "mode": "fault_misaligned",
+  "calls": 222,
+  "file": "fault_misaligned_bend4/end/bend4/offset_+0/long_00",
+  "stop": 4.566,
+  "reason": "vision_or_original_stop",
+  "end": "prone_hold",
+  "guarded": true
+ },
+ {
+  "variant": "trim2",
+  "model": "end",
+  "mode": "fault_camera_reset",
+  "calls": 222,
+  "file": "fault_camera_reset_trim2/end/trim2/offset_+0/long_00",
+  "stop": 4.566,
+  "reason": "vision_or_original_stop",
+  "end": "prone_hold",
+  "guarded": true
+ },
+ {
+  "variant": "bend4",
+  "model": "end",
+  "mode": "fault_camera_reset",
+  "calls": 222,
+  "file": "fault_camera_reset_bend4/end/bend4/offset_+0/long_00",
+  "stop": 4.566,
+  "reason": "vision_or_original_stop",
+  "end": "prone_hold",
+  "guarded": true
+ }
+]

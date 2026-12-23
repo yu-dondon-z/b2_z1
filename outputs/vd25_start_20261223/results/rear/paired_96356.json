@@ -1,0 +1,130 @@
+[
+ {
+  "mode": "clean",
+  "seed": 96356,
+  "stop_s": 18.0,
+  "reason": "X",
+  "matched": true,
+  "decisions": [
+   {
+    "seq": 56,
+    "front": true,
+    "rear": true,
+    "reason": "ok",
+    "support_m": 0.40462883118301063
+   },
+   {
+    "seq": 57,
+    "front": true,
+    "rear": true,
+    "reason": "ok",
+    "support_m": 0.42809141791619815
+   },
+   {
+    "seq": 58,
+    "front": true,
+    "rear": true,
+    "reason": "ok",
+    "support_m": 0.39800331462144894
+   }
+  ],
+  "control": "380181bb034a9026c7d5ab840d98b6666b7e7c6080f5e100a0712ae7e8be5295",
+  "front": "9a94e4f746c4d4c4e8e4bf6692204b6acf1d5298b597a01e7243970603d34df5"
+ },
+ {
+  "mode": "blur",
+  "seed": 96356,
+  "stop_s": 18.0,
+  "reason": "X",
+  "matched": true,
+  "decisions": [
+   {
+    "seq": 56,
+    "front": true,
+    "rear": true,
+    "reason": "ok",
+    "support_m": 0.44309737484944284
+   },
+   {
+    "seq": 57,
+    "front": true,
+    "rear": true,
+    "reason": "ok",
+    "support_m": 0.47189232554072286
+   },
+   {
+    "seq": 58,
+    "front": true,
+    "rear": true,
+    "reason": "ok",
+    "support_m": 0.4258951498002657
+   }
+  ],
+  "control": "e6c04b4080094a12a4103fbb4132c7143fb74b3e54e327313a28c3a6b8464e41",
+  "front": "39389eca14a6664fe22ff3bde4ee237678b59f0b7bf406fc8340f17c19001750"
+ },
+ {
+  "mode": "holes",
+  "seed": 96356,
+  "stop_s": 14.176,
+  "reason": "vision_or_original_stop",
+  "matched": true,
+  "decisions": [
+   {
+    "seq": 56,
+    "front": true,
+    "rear": true,
+    "reason": "ok",
+    "support_m": 0.45283284533104123
+   },
+   {
+    "seq": 57,
+    "front": false,
+    "rear": true,
+    "reason": "front seam has no reachable near-ground component",
+    "support_m": 0.4810390106398042
+   },
+   {
+    "seq": 58,
+    "front": false,
+    "rear": true,
+    "reason": "front seam has no reachable near-ground component",
+    "support_m": 0.4279002973313552
+   }
+  ],
+  "control": "765ec67854a3868931e57c9159dc97a2d1c5e00e07bdba11b169b5bac8a20e8b",
+  "front": "a4b20413e409b6813779503f463cebcf296181019a2c3201ad45707a55c24300"
+ },
+ {
+  "mode": "optics",
+  "seed": 96356,
+  "stop_s": 14.48,
+  "reason": "vision_or_original_stop",
+  "matched": true,
+  "decisions": [
+   {
+    "seq": 56,
+    "front": true,
+    "rear": true,
+    "reason": "ok",
+    "support_m": 0.4496130158452191
+   },
+   {
+    "seq": 57,
+    "front": true,
+    "rear": true,
+    "reason": "ok",
+    "support_m": 0.4739156984741822
+   },
+   {
+    "seq": 58,
+    "front": false,
+    "rear": true,
+    "reason": "front seam has no reachable near-ground component",
+    "support_m": 0.42659225299905007
+   }
+  ],
+  "control": "9072400f96984842e9cd428c7d957cb290736431b4400b3ab1ae562e3f358001",
+  "front": "b69fcc8d49ab2e4eeac49403ad6f6938171869d631f07ff5bdd29d485beafe2e"
+ }
+]

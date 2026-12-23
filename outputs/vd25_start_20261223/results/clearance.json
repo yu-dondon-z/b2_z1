@@ -1,0 +1,28 @@
+{
+ "trials": 206,
+ "per_group": {
+  "primary": 24,
+  "geometry": 9,
+  "reserved": 9,
+  "fresh": 18,
+  "heldout": 9,
+  "duration": 3,
+  "front": 5,
+  "legdelay": 30,
+  "rim": 12,
+  "hard": 18,
+  "edges": 24,
+  "bias": 6,
+  "transfer": 36,
+  "legacy": 3
+ },
+ "circle_points": 1024,
+ "maximum": {
+  "center_diff_mm": 1.7763568394002505e-12,
+  "lateral_diff_mm": 3.623767952376511e-13,
+  "gap_diff_mm": 5.601095706686543e-05
+ },
+ "poses": 94583,
+ "scored": 82034,
+ "classification_changes": 0
+}

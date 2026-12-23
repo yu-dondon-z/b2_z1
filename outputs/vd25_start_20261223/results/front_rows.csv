@@ -1,0 +1,11 @@
+﻿seed,mode,changed,accepted,compared,max_near_difference_px,max_far_difference_px,stop_s,reason
+8210,blank,2,0,0,,,11.482000000000001,vision_or_original_stop
+8211,blank,2,0,0,,,11.474,vision_or_original_stop
+8210,near_blank,2,0,0,,,11.482000000000001,vision_or_original_stop
+8211,near_blank,2,0,0,,,11.474,vision_or_original_stop
+8210,adjacent,20,18,18,2.4527298247717795,2.1405775519991153,16.864,vision_or_original_stop
+8211,adjacent,19,17,17,2.8899862115537474,2.302746224726363,16.584,vision_or_original_stop
+8210,branch,2,1,1,0.05465763230989751,1.2831350715692906,11.482000000000001,vision_or_original_stop
+8211,branch,24,24,24,5.194764664991041,4.241781919549354,18.016000000000002,X
+8210,brief,1,0,0,,,11.482000000000001,vision_or_original_stop
+8211,brief,1,0,0,,,11.474,vision_or_original_stop

@@ -8,5 +8,17 @@
   "prepare": "scripts/prepare_vd25.py",
   "recipe": "scripts/diagnostics/vd25_split/recipe.py",
   "baseline": "outputs/vd25_height_20261222/candidate.json",
-  "baseline_movie_sha256": "802aa02bedc9314073e9b4c9ae3cffaf9755f057654ce77df574a0a5090946d6"
+  "baseline_movie_sha256": "802aa02bedc9314073e9b4c9ae3cffaf9755f057654ce77df574a0a5090946d6",
+  "simulation_variant": "bend4",
+  "report": "outputs/vd25_start_20261223/REPORT.md",
+  "dashboard": "outputs/vd25_start_20261223/index.html",
+  "simulation_code": "scripts/diagnostics/vd25_start",
+  "simulation_manifest": "outputs/vd25_start_20261223/manifest.json",
+  "simulation_manifest_sha256": "d4b8214cb380f96f65d195da676b04020f5564d4fe5b8214311e6a498821bc4f",
+  "actor": "outputs/vd25_height_20261222/models/trim1/policy.pt",
+  "actor_sha256": "dbdf49030fc82e0641d2e51a18296b05f5ec5f588ebc5d4acd344596d41fad2e",
+  "full_movie": "outputs/vd25_start_20261223/media/vd25_long.mp4",
+  "full_movie_sha256": "b4cb49c8281ced6460e75c35a040ebd21676f36a03f2603fd20fb62850f97a07",
+  "comparison_movie": "outputs/vd25_start_20261223/media/vd25_legacy.mp4",
+  "vd24_reference": "779fff8a0a0c817dc23e959092bd9f2175dca527"
 }

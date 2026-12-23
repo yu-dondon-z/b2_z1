@@ -1,0 +1,147 @@
+{
+ "total": {
+  "n": 304,
+  "original_valid": 304,
+  "candidate_valid": 304,
+  "original_longitudinal": 0,
+  "attempted": 0,
+  "measured": 0,
+  "changed": 0
+ },
+ "groups": [
+  {
+   "release": "R5M",
+   "stage": "other",
+   "n": 25,
+   "original_valid": 25,
+   "candidate_valid": 25,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  },
+  {
+   "release": "R5M",
+   "stage": "ready",
+   "n": 16,
+   "original_valid": 16,
+   "candidate_valid": 16,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  },
+  {
+   "release": "R5M",
+   "stage": "tracking",
+   "n": 5,
+   "original_valid": 5,
+   "candidate_valid": 5,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  },
+  {
+   "release": "R5N",
+   "stage": "other",
+   "n": 22,
+   "original_valid": 22,
+   "candidate_valid": 22,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  },
+  {
+   "release": "R5N",
+   "stage": "ready",
+   "n": 30,
+   "original_valid": 30,
+   "candidate_valid": 30,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  },
+  {
+   "release": "R5N",
+   "stage": "tracking",
+   "n": 4,
+   "original_valid": 4,
+   "candidate_valid": 4,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  },
+  {
+   "release": "R5P",
+   "stage": "other",
+   "n": 57,
+   "original_valid": 57,
+   "candidate_valid": 57,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  },
+  {
+   "release": "R5P",
+   "stage": "ready",
+   "n": 19,
+   "original_valid": 19,
+   "candidate_valid": 19,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  },
+  {
+   "release": "R5P",
+   "stage": "tracking",
+   "n": 40,
+   "original_valid": 40,
+   "candidate_valid": 40,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  },
+  {
+   "release": "R5R",
+   "stage": "other",
+   "n": 23,
+   "original_valid": 23,
+   "candidate_valid": 23,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  },
+  {
+   "release": "R5R",
+   "stage": "ready",
+   "n": 30,
+   "original_valid": 30,
+   "candidate_valid": 30,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  },
+  {
+   "release": "R5R",
+   "stage": "tracking",
+   "n": 33,
+   "original_valid": 33,
+   "candidate_valid": 33,
+   "original_longitudinal": 0,
+   "attempted": 0,
+   "measured": 0,
+   "changed": 0
+  }
+ ],
+ "changed": [],
+ "retained_field_media": false
+}

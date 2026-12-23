@@ -1,0 +1,72 @@
+[
+ {
+  "file": "vd25_long.mp4",
+  "frames": 2343,
+  "same_trajectory_metadata": true,
+  "published": "b4cb49c8281ced6460e75c35a040ebd21676f36a03f2603fd20fb62850f97a07",
+  "repeat": "783242e3e18f739acbced3976474d5da8b2a8f9c464e0d9ef1578ce90f50c29b",
+  "mean_abs_8bit": 0.12052753928170597,
+  "max_frame_mean_abs_8bit": 0.18883796296296299,
+  "worst_frame": 1749
+ },
+ {
+  "file": "vd25_full.mp4",
+  "frames": 1292,
+  "same_trajectory_metadata": true,
+  "published": "ae16138189124d2fb8635f0d8728559d4299dde86ecd082539c61eae8e581c46",
+  "repeat": "5b04c7273fc9838c0ccc6caff552e8a69c04f1a1f9128b9ab1d775ea9d35e157",
+  "mean_abs_8bit": 0.10443724271872491,
+  "max_frame_mean_abs_8bit": 0.19467337962962963,
+  "worst_frame": 739
+ },
+ {
+  "file": "vd25_comparison.mp4",
+  "frames": 550,
+  "same_trajectory_metadata": true,
+  "published": "5d50cc02ff6bf6571bceca2e9e7c7580aee15c904c976a901675e1d38bb65435",
+  "repeat": "4f482bacadae56699191f09ea57938da6a07792bdd6bba37117597c26d4de849",
+  "mean_abs_8bit": 0.11738807870370371,
+  "max_frame_mean_abs_8bit": 0.17803310185185187,
+  "worst_frame": 249
+ },
+ {
+  "file": "vd25_nozzle.mp4",
+  "frames": 450,
+  "same_trajectory_metadata": true,
+  "published": "4f11d032991cd9db84e950c30da706715572ebdf8bbf11ef068a040f79dc5c06",
+  "repeat": "b06132693060dc416313bc536d0cce59eebe8dc226a9915e3c0c1200ea702c82",
+  "mean_abs_8bit": 0.09915402314814815,
+  "max_frame_mean_abs_8bit": 0.16729120370370368,
+  "worst_frame": 249
+ },
+ {
+  "file": "vd25_rear.mp4",
+  "frames": 500,
+  "same_trajectory_metadata": true,
+  "published": "95ee1cf2b555de1c23d4b2a41b058258a109b1ca6582fab14080a5d6d5367d93",
+  "repeat": "7c49b34071ac174b46333d0b60cdcfd70e784fa5b78b0caa285434ef377e0114",
+  "mean_abs_8bit": 1.2916666666666667e-07,
+  "max_frame_mean_abs_8bit": 6.458333333333334e-05,
+  "worst_frame": 249
+ },
+ {
+  "file": "vd25_legacy.mp4",
+  "frames": 575,
+  "same_trajectory_metadata": true,
+  "published": "f38f81837df5cb363169408c89d2420fa508a458615e0fefe9050132dfb87bf5",
+  "repeat": "e772920fa80d24668a7afe252bfd3ee17a935df4914068adb001362e07a7a0f8",
+  "mean_abs_8bit": 0.12036071417069244,
+  "max_frame_mean_abs_8bit": 0.23880162037037037,
+  "worst_frame": 450
+ },
+ {
+  "file": "vd25_optics.mp4",
+  "frames": 525,
+  "same_trajectory_metadata": true,
+  "published": "57b2cf8615410c6265b56f554d77e0a294bcf0eefbf0525ae9fc594b4e4033a1",
+  "repeat": "57b2cf8615410c6265b56f554d77e0a294bcf0eefbf0525ae9fc594b4e4033a1",
+  "mean_abs_8bit": 0.0,
+  "max_frame_mean_abs_8bit": 0.0,
+  "worst_frame": 0
+ }
+]

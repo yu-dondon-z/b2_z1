@@ -1,0 +1,89 @@
+[
+ {
+  "seq": 59,
+  "tag": "trim2",
+  "kind": "interrupted",
+  "ok": true,
+  "why": "ok",
+  "front": true,
+  "pause_eligible": false,
+  "support_m": 0.4145830192660357,
+  "depth_ratio": 1.0,
+  "mask_area": 8200,
+  "near_area": 1764,
+  "components": [
+   [
+    {
+     "x": 362,
+     "y": 57,
+     "w": 25,
+     "h": 415,
+     "pixels": 7998,
+     "good": 405,
+     "width": 20.0,
+     "strip": true,
+     "anchor": true
+    }
+   ]
+  ],
+  "file": "trim2_interrupted_59.png"
+ },
+ {
+  "seq": 60,
+  "tag": "trim2",
+  "kind": "interrupted",
+  "ok": false,
+  "why": "rear path lacks near-body longitudinal evidence",
+  "front": true,
+  "pause_eligible": false,
+  "support_m": null,
+  "depth_ratio": null,
+  "mask_area": 8938,
+  "near_area": 1793,
+  "components": [
+   [
+    {
+     "x": 369,
+     "y": 8,
+     "w": 29,
+     "h": 464,
+     "pixels": 8774,
+     "good": 425,
+     "width": 20.0,
+     "strip": false,
+     "anchor": false
+    }
+   ]
+  ],
+  "file": "trim2_interrupted_60.png"
+ },
+ {
+  "seq": 61,
+  "tag": "trim2",
+  "kind": "interrupted",
+  "ok": true,
+  "why": "ok",
+  "front": true,
+  "pause_eligible": false,
+  "support_m": 0.42220764752974466,
+  "depth_ratio": 1.0,
+  "mask_area": 8780,
+  "near_area": 1788,
+  "components": [
+   [
+    {
+     "x": 355,
+     "y": 8,
+     "w": 28,
+     "h": 464,
+     "pixels": 8604,
+     "good": 420,
+     "width": 20.0,
+     "strip": true,
+     "anchor": true
+    }
+   ]
+  ],
+  "file": "trim2_interrupted_61.png"
+ }
+]

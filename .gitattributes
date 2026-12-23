@@ -14,3 +14,6 @@
 # VD25 uses stock Git for compact TorchScript files and simulation clips.
 outputs/vd25_*/models/*/*.pt -filter -text -diff -merge
 outputs/vd25_*/media/*.mp4 -filter -text -diff -merge
+outputs/vd25_start_20261223/**/*.csv -text whitespace=cr-at-eol
+outputs/vd25_start_20261223/**/*.csv.gz -filter -text -diff -merge
+outputs/vd25_start_20261223/results/rear/*.npz -filter -text -diff -merge

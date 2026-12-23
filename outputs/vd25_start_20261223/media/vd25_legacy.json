@@ -1,0 +1,38 @@
+{
+ "file": "vd25_legacy.mp4",
+ "width": 1600,
+ "height": 900,
+ "fps": 25,
+ "seconds": 23.0,
+ "frames": 575,
+ "bytes": 4264868,
+ "sha256": "f38f81837df5cb363169408c89d2420fa508a458615e0fefe9050132dfb87bf5",
+ "trials": [
+  {
+   "tag": "R5R",
+   "seed": 2568,
+   "stop_s": 18.006,
+   "contact": true,
+   "p95_mm": 66.01293452342883,
+   "min_mm": -1.4867369085187843,
+   "pose_error_mm": 0.0,
+   "qpos": "c16eb2b353284828e316a8e8e673268696b01269e3e6c1b38f77494460d0f528",
+   "contacts": "af947c6bfd772fd20c548bb5a32918e43ed0ade52046a2e7cf220892c29f4c63",
+   "distance": 2.604593117124715,
+   "same_initial": true
+  },
+  {
+   "tag": "bend4",
+   "seed": 2568,
+   "stop_s": 18.006,
+   "contact": false,
+   "p95_mm": 28.471381370182623,
+   "min_mm": 33.07453348300535,
+   "pose_error_mm": 0.0,
+   "qpos": "ef0fec0170baef7522b59b45feeb1088214c621c34299e4e244b5c52c6c9797c",
+   "contacts": "b1f5ce1be1420c5e9c8a191a0317d4474a7ed3ed42b3331d880e2be5bb8a82ac",
+   "distance": 3.3452134076483175,
+   "same_initial": true
+  }
+ ]
+}

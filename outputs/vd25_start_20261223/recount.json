@@ -1,0 +1,678 @@
+{
+ "bend4_bias": {
+  "trim2": {
+   "runs": 20,
+   "done": 20,
+   "frames": 31180,
+   "pass80": 10,
+   "median_height": 75.9781911481719,
+   "counts": {
+    "lat5": 7842,
+    "lat10": 14474,
+    "lat15": 19935,
+    "lat20": 24600,
+    "z5": 14045,
+    "z10": 24315,
+    "speed": 24132,
+    "triple": 15083,
+    "high": 1140,
+    "low": 5725,
+    "early_n": 11200,
+    "early_hit": 8703,
+    "steady_n": 19980,
+    "steady_hit": 15612
+   }
+  },
+  "bend4": {
+   "runs": 20,
+   "done": 20,
+   "frames": 31180,
+   "pass80": 10,
+   "median_height": 75.9781911481719,
+   "counts": {
+    "lat5": 7842,
+    "lat10": 14474,
+    "lat15": 19935,
+    "lat20": 24600,
+    "z5": 14045,
+    "z10": 24315,
+    "speed": 24132,
+    "triple": 15083,
+    "high": 1140,
+    "low": 5725,
+    "early_n": 11200,
+    "early_hit": 8703,
+    "steady_n": 19980,
+    "steady_hit": 15612
+   }
+  }
+ },
+ "bend4_duration": {
+  "trim2": {
+   "runs": 10,
+   "done": 10,
+   "frames": 57590,
+   "pass80": 10,
+   "median_height": 91.87358916478556,
+   "counts": {
+    "lat5": 12929,
+    "lat10": 25403,
+    "lat15": 35366,
+    "lat20": 44699,
+    "z5": 31159,
+    "z10": 52782,
+    "speed": 49476,
+    "triple": 35824,
+    "high": 3205,
+    "low": 1603,
+    "early_n": 5600,
+    "early_hit": 3066,
+    "steady_n": 51990,
+    "steady_hit": 49716
+   }
+  },
+  "bend4": {
+   "runs": 10,
+   "done": 10,
+   "frames": 57590,
+   "pass80": 10,
+   "median_height": 93.39295016495919,
+   "counts": {
+    "lat5": 13129,
+    "lat10": 25786,
+    "lat15": 35726,
+    "lat20": 44846,
+    "z5": 31457,
+    "z10": 53310,
+    "speed": 49598,
+    "triple": 36285,
+    "high": 2763,
+    "low": 1517,
+    "early_n": 5600,
+    "early_hit": 3424,
+    "steady_n": 51990,
+    "steady_hit": 49886
+   }
+  }
+ },
+ "bend4_edges": {
+  "trim2": {
+   "runs": 80,
+   "done": 79,
+   "frames": 124428,
+   "pass80": 12,
+   "median_height": 55.86914688903143,
+   "counts": {
+    "lat5": 20261,
+    "lat10": 40078,
+    "lat15": 59989,
+    "lat20": 79334,
+    "z5": 34028,
+    "z10": 58667,
+    "speed": 97123,
+    "triple": 33513,
+    "high": 52957,
+    "low": 12804,
+    "early_n": 44800,
+    "early_hit": 19054,
+    "steady_n": 79628,
+    "steady_hit": 39613
+   }
+  },
+  "bend4": {
+   "runs": 80,
+   "done": 80,
+   "frames": 124720,
+   "pass80": 12,
+   "median_height": 62.54008980115459,
+   "counts": {
+    "lat5": 20293,
+    "lat10": 39997,
+    "lat15": 60100,
+    "lat20": 79441,
+    "z5": 35200,
+    "z10": 60734,
+    "speed": 97258,
+    "triple": 34615,
+    "high": 51150,
+    "low": 12836,
+    "early_n": 44800,
+    "early_hit": 20475,
+    "steady_n": 79920,
+    "steady_hit": 40259
+   }
+  }
+ },
+ "bend4_fresh": {
+  "trim2": {
+   "runs": 60,
+   "done": 53,
+   "frames": 89182,
+   "pass80": 20,
+   "median_height": 77.10070558050032,
+   "counts": {
+    "lat5": 20284,
+    "lat10": 39040,
+    "lat15": 55198,
+    "lat20": 68484,
+    "z5": 39502,
+    "z10": 68557,
+    "speed": 64731,
+    "triple": 41470,
+    "high": 17034,
+    "low": 3591,
+    "early_n": 33047,
+    "early_hit": 17324,
+    "steady_n": 56135,
+    "steady_hit": 51233
+   }
+  },
+  "bend4": {
+   "runs": 60,
+   "done": 59,
+   "frames": 91988,
+   "pass80": 27,
+   "median_height": 79.21744708146248,
+   "counts": {
+    "lat5": 20883,
+    "lat10": 40134,
+    "lat15": 56492,
+    "lat20": 70210,
+    "z5": 41853,
+    "z10": 72200,
+    "speed": 66696,
+    "triple": 43249,
+    "high": 16043,
+    "low": 3745,
+    "early_n": 33047,
+    "early_hit": 18543,
+    "steady_n": 58941,
+    "steady_hit": 53657
+   }
+  }
+ },
+ "bend4_front": {
+  "trim2": {
+   "runs": 10,
+   "done": 0,
+   "frames": 9403,
+   "pass80": 0,
+   "median_height": null,
+   "counts": {
+    "lat5": 1783,
+    "lat10": 3930,
+    "lat15": 5684,
+    "lat20": 6871,
+    "z5": 4465,
+    "z10": 6908,
+    "speed": 7272,
+    "triple": 4236,
+    "high": 2485,
+    "low": 10,
+    "early_n": 5600,
+    "early_hit": 3170,
+    "steady_n": 3803,
+    "steady_hit": 3738
+   }
+  },
+  "bend4": {
+   "runs": 10,
+   "done": 1,
+   "frames": 10776,
+   "pass80": 1,
+   "median_height": 85.3110968569596,
+   "counts": {
+    "lat5": 2135,
+    "lat10": 4333,
+    "lat15": 6506,
+    "lat20": 7855,
+    "z5": 5542,
+    "z10": 8828,
+    "speed": 8331,
+    "triple": 5488,
+    "high": 1948,
+    "low": 0,
+    "early_n": 5600,
+    "early_hit": 3760,
+    "steady_n": 5176,
+    "steady_hit": 5068
+   }
+  }
+ },
+ "bend4_geometry": {
+  "trim2": {
+   "runs": 30,
+   "done": 30,
+   "frames": 46770,
+   "pass80": 18,
+   "median_height": 82.7132777421424,
+   "counts": {
+    "lat5": 7444,
+    "lat10": 15260,
+    "lat15": 23051,
+    "lat20": 30156,
+    "z5": 19373,
+    "z10": 34357,
+    "speed": 37157,
+    "triple": 19293,
+    "high": 11373,
+    "low": 1040,
+    "early_n": 16800,
+    "early_hit": 9718,
+    "steady_n": 29970,
+    "steady_hit": 24639
+   }
+  },
+  "bend4": {
+   "runs": 30,
+   "done": 30,
+   "frames": 46770,
+   "pass80": 18,
+   "median_height": 82.7132777421424,
+   "counts": {
+    "lat5": 7498,
+    "lat10": 15339,
+    "lat15": 23151,
+    "lat20": 30318,
+    "z5": 19861,
+    "z10": 35273,
+    "speed": 37244,
+    "triple": 19875,
+    "high": 10457,
+    "low": 1040,
+    "early_n": 16800,
+    "early_hit": 10466,
+    "steady_n": 29970,
+    "steady_hit": 24807
+   }
+  }
+ },
+ "bend4_hard": {
+  "trim2": {
+   "runs": 60,
+   "done": 60,
+   "frames": 93540,
+   "pass80": 0,
+   "median_height": 0.0,
+   "counts": {
+    "lat5": 27108,
+    "lat10": 48420,
+    "lat15": 64902,
+    "lat20": 78978,
+    "z5": 0,
+    "z10": 186,
+    "speed": 72546,
+    "triple": 156,
+    "high": 93354,
+    "low": 0,
+    "early_n": 33600,
+    "early_hit": 78,
+    "steady_n": 59940,
+    "steady_hit": 108
+   }
+  },
+  "bend4": {
+   "runs": 60,
+   "done": 60,
+   "frames": 93540,
+   "pass80": 0,
+   "median_height": 0.0,
+   "counts": {
+    "lat5": 27108,
+    "lat10": 48420,
+    "lat15": 64902,
+    "lat20": 78978,
+    "z5": 0,
+    "z10": 186,
+    "speed": 72546,
+    "triple": 156,
+    "high": 93354,
+    "low": 0,
+    "early_n": 33600,
+    "early_hit": 78,
+    "steady_n": 59940,
+    "steady_hit": 108
+   }
+  }
+ },
+ "bend4_heldout": {
+  "trim2": {
+   "runs": 30,
+   "done": 30,
+   "frames": 46770,
+   "pass80": 18,
+   "median_height": 81.23797305965363,
+   "counts": {
+    "lat5": 12087,
+    "lat10": 23120,
+    "lat15": 31391,
+    "lat20": 38008,
+    "z5": 22298,
+    "z10": 37617,
+    "speed": 35900,
+    "triple": 25270,
+    "high": 7717,
+    "low": 1436,
+    "early_n": 16800,
+    "early_hit": 9178,
+    "steady_n": 29970,
+    "steady_hit": 28439
+   }
+  },
+  "bend4": {
+   "runs": 30,
+   "done": 30,
+   "frames": 46770,
+   "pass80": 21,
+   "median_height": 82.7132777421424,
+   "counts": {
+    "lat5": 12255,
+    "lat10": 23052,
+    "lat15": 31404,
+    "lat20": 38032,
+    "z5": 22766,
+    "z10": 38436,
+    "speed": 35946,
+    "triple": 25910,
+    "high": 6971,
+    "low": 1363,
+    "early_n": 16800,
+    "early_hit": 9926,
+    "steady_n": 29970,
+    "steady_hit": 28510
+   }
+  }
+ },
+ "bend4_legdelay": {
+  "bend4": {
+   "runs": 100,
+   "done": 99,
+   "frames": 154348,
+   "pass80": 43,
+   "median_height": 79.40987812700449,
+   "counts": {
+    "lat5": 38115,
+    "lat10": 71822,
+    "lat15": 99294,
+    "lat20": 121023,
+    "z5": 69729,
+    "z10": 121134,
+    "speed": 111890,
+    "triple": 73533,
+    "high": 27949,
+    "low": 5265,
+    "early_n": 55447,
+    "early_hit": 31020,
+    "steady_n": 98901,
+    "steady_hit": 90114
+   }
+  }
+ },
+ "bend4_primary": {
+  "trim2": {
+   "runs": 100,
+   "done": 98,
+   "frames": 154806,
+   "pass80": 39,
+   "median_height": 77.42142398973701,
+   "counts": {
+    "lat5": 35030,
+    "lat10": 66294,
+    "lat15": 92708,
+    "lat20": 115787,
+    "z5": 65565,
+    "z10": 109256,
+    "speed": 126134,
+    "triple": 75080,
+    "high": 43873,
+    "low": 1677,
+    "early_n": 56000,
+    "early_hit": 26598,
+    "steady_n": 98806,
+    "steady_hit": 82658
+   }
+  },
+  "bend4": {
+   "runs": 100,
+   "done": 100,
+   "frames": 155900,
+   "pass80": 49,
+   "median_height": 79.73059653624118,
+   "counts": {
+    "lat5": 35529,
+    "lat10": 66902,
+    "lat15": 93272,
+    "lat20": 116957,
+    "z5": 67527,
+    "z10": 112458,
+    "speed": 126890,
+    "triple": 77204,
+    "high": 41602,
+    "low": 1840,
+    "early_n": 56000,
+    "early_hit": 28839,
+    "steady_n": 99900,
+    "steady_hit": 83619
+   }
+  }
+ },
+ "bend4_reserved": {
+  "trim2": {
+   "runs": 30,
+   "done": 30,
+   "frames": 46770,
+   "pass80": 12,
+   "median_height": 76.49134060295061,
+   "counts": {
+    "lat5": 8770,
+    "lat10": 16886,
+    "lat15": 24301,
+    "lat20": 30723,
+    "z5": 17295,
+    "z10": 29607,
+    "speed": 34220,
+    "triple": 17059,
+    "high": 15296,
+    "low": 1867,
+    "early_n": 16800,
+    "early_hit": 8079,
+    "steady_n": 29970,
+    "steady_hit": 21528
+   }
+  },
+  "bend4": {
+   "runs": 30,
+   "done": 30,
+   "frames": 46770,
+   "pass80": 12,
+   "median_height": 76.90827453495831,
+   "counts": {
+    "lat5": 8623,
+    "lat10": 16798,
+    "lat15": 24308,
+    "lat20": 30622,
+    "z5": 18741,
+    "z10": 32279,
+    "speed": 34505,
+    "triple": 17943,
+    "high": 12580,
+    "low": 1911,
+    "early_n": 16800,
+    "early_hit": 8879,
+    "steady_n": 29970,
+    "steady_hit": 23400
+   }
+  }
+ },
+ "bend4_rim": {
+  "trim2": {
+   "runs": 40,
+   "done": 40,
+   "frames": 62360,
+   "pass80": 3,
+   "median_height": 19.33932007697242,
+   "counts": {
+    "lat5": 18112,
+    "lat10": 32300,
+    "lat15": 43382,
+    "lat20": 52631,
+    "z5": 11775,
+    "z10": 19633,
+    "speed": 49847,
+    "triple": 14844,
+    "high": 42672,
+    "low": 55,
+    "early_n": 22400,
+    "early_hit": 5100,
+    "steady_n": 39960,
+    "steady_hit": 14533
+   }
+  },
+  "bend4": {
+   "runs": 40,
+   "done": 40,
+   "frames": 62360,
+   "pass80": 4,
+   "median_height": 20.205259781911483,
+   "counts": {
+    "lat5": 18263,
+    "lat10": 32293,
+    "lat15": 43371,
+    "lat20": 52765,
+    "z5": 12134,
+    "z10": 20502,
+    "speed": 49824,
+    "triple": 15592,
+    "high": 41783,
+    "low": 75,
+    "early_n": 22400,
+    "early_hit": 5654,
+    "steady_n": 39960,
+    "steady_hit": 14848
+   }
+  }
+ },
+ "bend4_transfer": {
+  "trim2": {
+   "runs": 120,
+   "done": 120,
+   "frames": 187080,
+   "pass80": 0,
+   "median_height": 25.432969852469533,
+   "counts": {
+    "lat5": 50435,
+    "lat10": 91539,
+    "lat15": 124251,
+    "lat20": 153352,
+    "z5": 33284,
+    "z10": 61585,
+    "speed": 142488,
+    "triple": 38359,
+    "high": 105473,
+    "low": 20022,
+    "early_n": 67200,
+    "early_hit": 20307,
+    "steady_n": 119880,
+    "steady_hit": 41278
+   }
+  },
+  "bend4": {
+   "runs": 120,
+   "done": 120,
+   "frames": 187080,
+   "pass80": 1,
+   "median_height": 37.62026940346376,
+   "counts": {
+    "lat5": 50762,
+    "lat10": 91700,
+    "lat15": 124362,
+    "lat20": 153650,
+    "z5": 44397,
+    "z10": 79373,
+    "speed": 142233,
+    "triple": 52766,
+    "high": 88536,
+    "low": 19171,
+    "early_n": 67200,
+    "early_hit": 25728,
+    "steady_n": 119880,
+    "steady_hit": 53645
+   }
+  }
+ },
+ "rear_blur": {
+  "bend4": {
+   "runs": 60,
+   "done": 59,
+   "frames": 91986,
+   "pass80": 0,
+   "median_height": 43.55355997434253,
+   "counts": {
+    "lat5": 22264,
+    "lat10": 42514,
+    "lat15": 59228,
+    "lat20": 72076,
+    "z5": 19644,
+    "z10": 38091,
+    "speed": 62517,
+    "triple": 24124,
+    "high": 52161,
+    "low": 1734,
+    "early_n": 33045,
+    "early_hit": 9818,
+    "steady_n": 58941,
+    "steady_hit": 28273
+   }
+  }
+ },
+ "rear_holes": {
+  "bend4": {
+   "runs": 60,
+   "done": 58,
+   "frames": 91606,
+   "pass80": 0,
+   "median_height": 39.993585631815264,
+   "counts": {
+    "lat5": 20751,
+    "lat10": 39808,
+    "lat15": 56158,
+    "lat20": 69760,
+    "z5": 17821,
+    "z10": 36160,
+    "speed": 62512,
+    "triple": 20668,
+    "high": 53891,
+    "low": 1555,
+    "early_n": 33047,
+    "early_hit": 9352,
+    "steady_n": 58559,
+    "steady_hit": 26808
+   }
+  }
+ },
+ "rear_optics": {
+  "bend4": {
+   "runs": 60,
+   "done": 58,
+   "frames": 91634,
+   "pass80": 0,
+   "median_height": 24.599101988454137,
+   "counts": {
+    "lat5": 22063,
+    "lat10": 42322,
+    "lat15": 58922,
+    "lat20": 71810,
+    "z5": 9620,
+    "z10": 23452,
+    "speed": 62323,
+    "triple": 14437,
+    "high": 67510,
+    "low": 672,
+    "early_n": 33045,
+    "early_hit": 5881,
+    "steady_n": 58589,
+    "steady_hit": 17571
+   }
+  }
+ }
+}
