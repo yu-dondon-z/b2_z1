@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 import json
+import io
 import os
 from pathlib import Path
 import shutil
@@ -113,6 +114,22 @@ def main():
     if any(profile[k] for k in ("motion_enabled", "live_entry_available", "hardware_qualified")):
         raise ValueError("Expected an offline-only adapter")
     os.environ["R5S_BUNDLE"] = str(b)
+    # Older baseline evaluations keep their reference road outside the trial.
+    # Rebuild the ten scoring paths without reading a workstation archive.
+    import numpy as np
+    sys.path.insert(0, str(ROOT / "scripts/diagnostics"))
+    from vd1_mujoco_scene import vd22_tape_profile
+    routes = FLAGS / "r5r/analysis_gemec5ff/arm_observation/closed/plus"
+    for index in range(10):
+        path, _ = vd22_tape_profile(0.22, 2564 + index)
+        path[:, 0] += -0.30 - 2.0
+        if index % 3 == 0:
+            path[:, 1] = 0.0
+        elif index % 3 == 2:
+            path[:, 1] *= -1.0
+        stream = io.BytesIO()
+        np.save(stream, path, allow_pickle=False)
+        write_once(routes / f"long_{index:02d}/ground.npy", stream.getvalue())
     sys.path.insert(0, str(ROOT / "scripts/diagnostics/vd25_split"))
     import batch
     batch.compile_cpp()
