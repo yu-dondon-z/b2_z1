@@ -1,0 +1,348 @@
+{
+ "frames": [
+  {
+   "state": "waiting",
+   "count": 0,
+   "reason": "no time-matched feedback",
+   "sequence": 1,
+   "angle_deg": null,
+   "delta_mm": null,
+   "residual_deg": null,
+   "height_residual_mm": null,
+   "epoch": 13.22,
+   "t": 23.240000000000002,
+   "qd_max": 0.0025250958801958513,
+   "gyro_norm": 0.0005399205103596682,
+   "arm": [
+    0.01302605380531398,
+    2.046229788986612,
+    -1.528966653891598,
+    0.18881562036984983,
+    0.012200632758137557,
+    -0.0131770030737655
+   ],
+   "ground": {
+    "ground_inlier_ratio": 0.996,
+    "ground_rms_m": 2.8980975030920175e-08,
+    "ground_depth_points": 4000,
+    "ground_source": "rear_aligned_depth_ransac",
+    "ground_plane_b": [
+     0.1484321803319191,
+     0.02414947198606077,
+     0.9886276805980638,
+     0.6083026674636517
+    ]
+   }
+  },
+  {
+   "state": "waiting",
+   "count": 0,
+   "reason": "no time-matched feedback",
+   "sequence": 2,
+   "angle_deg": null,
+   "delta_mm": null,
+   "residual_deg": null,
+   "height_residual_mm": null,
+   "epoch": 13.22,
+   "t": 23.54,
+   "qd_max": 0.0006680904563821224,
+   "gyro_norm": 0.0002135014181466651,
+   "arm": [
+    0.013019055952692178,
+    2.0458883303160396,
+    -1.5289710576551958,
+    0.18872648766383485,
+    0.012192594685768653,
+    -0.013170922079317884
+   ],
+   "ground": {
+    "ground_inlier_ratio": 0.99575,
+    "ground_rms_m": 2.800066357897369e-08,
+    "ground_depth_points": 4000,
+    "ground_source": "rear_aligned_depth_ransac",
+    "ground_plane_b": [
+     0.14831953852249374,
+     0.024148245008218498,
+     0.9886446160049108,
+     0.6083327237929975
+    ]
+   }
+  },
+  {
+   "state": "waiting",
+   "count": 0,
+   "reason": "no time-matched feedback",
+   "sequence": 3,
+   "angle_deg": null,
+   "delta_mm": null,
+   "residual_deg": null,
+   "height_residual_mm": null,
+   "epoch": 13.22,
+   "t": 23.84,
+   "qd_max": 0.000532958311725019,
+   "gyro_norm": 0.00020836469863996562,
+   "arm": [
+    0.013015221249305752,
+    2.0458615497537225,
+    -1.5289616044027796,
+    0.18871906870108923,
+    0.012189599858520994,
+    -0.013170695845942167
+   ],
+   "ground": {
+    "ground_inlier_ratio": 0.99575,
+    "ground_rms_m": 2.8690682373954825e-08,
+    "ground_depth_points": 4000,
+    "ground_source": "rear_aligned_depth_ransac",
+    "ground_plane_b": [
+     0.1483430304817529,
+     0.024148599519418196,
+     0.9886410827235234,
+     0.6083326544614525
+    ]
+   }
+  },
+  {
+   "state": "waiting",
+   "count": 0,
+   "reason": "no time-matched feedback",
+   "sequence": 4,
+   "angle_deg": null,
+   "delta_mm": null,
+   "residual_deg": null,
+   "height_residual_mm": null,
+   "epoch": 13.22,
+   "t": 24.14,
+   "qd_max": 0.0001382270197818969,
+   "gyro_norm": 6.698254525923123e-05,
+   "arm": [
+    0.013012948906998896,
+    2.0458588601139467,
+    -1.5289592432535895,
+    0.18871492652836105,
+    0.012188156602221306,
+    -0.01317057435612425
+   ],
+   "ground": {
+    "ground_inlier_ratio": 0.99575,
+    "ground_rms_m": 3.202873030747153e-08,
+    "ground_depth_points": 4000,
+    "ground_source": "rear_aligned_depth_ransac",
+    "ground_plane_b": [
+     0.14839229457792877,
+     0.024147754827329858,
+     0.9886337101508812,
+     0.6083277880569448
+    ]
+   }
+  },
+  {
+   "state": "waiting",
+   "count": 0,
+   "reason": "no time-matched feedback",
+   "sequence": 5,
+   "angle_deg": null,
+   "delta_mm": null,
+   "residual_deg": null,
+   "height_residual_mm": null,
+   "epoch": 13.22,
+   "t": 24.439999999999998,
+   "qd_max": 0.0001528344837149032,
+   "gyro_norm": 5.495047392845051e-05,
+   "arm": [
+    0.013011562229044286,
+    2.04585710735204,
+    -1.5289583930836323,
+    0.1887142826353848,
+    0.012187528872573815,
+    -0.013170575561647573
+   ],
+   "ground": {
+    "ground_inlier_ratio": 0.99575,
+    "ground_rms_m": 2.1204452721638925e-08,
+    "ground_depth_points": 4000,
+    "ground_source": "rear_aligned_depth_ransac",
+    "ground_plane_b": [
+     0.14838194667912033,
+     0.02414696106348038,
+     0.9886352826857402,
+     0.608336044095422
+    ]
+   }
+  },
+  {
+   "state": "waiting",
+   "count": 0,
+   "reason": "no time-matched feedback",
+   "sequence": 6,
+   "angle_deg": null,
+   "delta_mm": null,
+   "residual_deg": null,
+   "height_residual_mm": null,
+   "epoch": 13.22,
+   "t": 24.740000000000002,
+   "qd_max": 0.00013235034814485487,
+   "gyro_norm": 2.72970975284003e-05,
+   "arm": [
+    0.013010915663824268,
+    2.045853806055798,
+    -1.5289578994373147,
+    0.1887147172926348,
+    0.012187362290312715,
+    -0.01317059076141857
+   ],
+   "ground": {
+    "ground_inlier_ratio": 0.99575,
+    "ground_rms_m": 3.367874019891063e-08,
+    "ground_depth_points": 4000,
+    "ground_source": "rear_aligned_depth_ransac",
+    "ground_plane_b": [
+     0.14837927312395485,
+     0.024146895687571432,
+     0.9886356855464304,
+     0.6083426728868556
+    ]
+   }
+  },
+  {
+   "state": "waiting",
+   "count": 0,
+   "reason": "no time-matched feedback",
+   "sequence": 7,
+   "angle_deg": null,
+   "delta_mm": null,
+   "residual_deg": null,
+   "height_residual_mm": null,
+   "epoch": 13.22,
+   "t": 25.04,
+   "qd_max": 0.00013211974817725397,
+   "gyro_norm": 2.157775912063678e-05,
+   "arm": [
+    0.013010514500158075,
+    2.0458532077668803,
+    -1.5289576550382025,
+    0.18871472532917843,
+    0.012187260716445108,
+    -0.013170591613103504
+   ],
+   "ground": {
+    "ground_inlier_ratio": 0.99575,
+    "ground_rms_m": 3.306725361029442e-08,
+    "ground_depth_points": 4000,
+    "ground_source": "rear_aligned_depth_ransac",
+    "ground_plane_b": [
+     0.14838780281843947,
+     0.02414628706132712,
+     0.9886344201957911,
+     0.6083453671582353
+    ]
+   }
+  },
+  {
+   "state": "waiting",
+   "count": 0,
+   "reason": "no time-matched feedback",
+   "sequence": 8,
+   "angle_deg": null,
+   "delta_mm": null,
+   "residual_deg": null,
+   "height_residual_mm": null,
+   "epoch": 13.22,
+   "t": 25.34,
+   "qd_max": 0.000132396306393248,
+   "gyro_norm": 1.5579419018044506e-05,
+   "arm": [
+    0.013010258887862558,
+    2.0458529989166565,
+    -1.5289576724675578,
+    0.18871459251533723,
+    0.012187203576272657,
+    -0.013170587988593139
+   ],
+   "ground": {
+    "ground_inlier_ratio": 0.99575,
+    "ground_rms_m": 2.940079007826526e-08,
+    "ground_depth_points": 4000,
+    "ground_source": "rear_aligned_depth_ransac",
+    "ground_plane_b": [
+     0.14839285534025765,
+     0.02414585206903093,
+     0.9886336724549827,
+     0.6083501872465195
+    ]
+   }
+  },
+  {
+   "state": "waiting",
+   "count": 0,
+   "reason": "no time-matched feedback",
+   "sequence": 9,
+   "angle_deg": null,
+   "delta_mm": null,
+   "residual_deg": null,
+   "height_residual_mm": null,
+   "epoch": 13.22,
+   "t": 25.64,
+   "qd_max": 0.0001315709695844353,
+   "gyro_norm": 1.724467285419945e-05,
+   "arm": [
+    0.013010116731014355,
+    2.0458528625307095,
+    -1.528957722060484,
+    0.18871451133168596,
+    0.012187176773985342,
+    -0.013170586973563214
+   ],
+   "ground": {
+    "ground_inlier_ratio": 0.99575,
+    "ground_rms_m": 2.4772338287618475e-08,
+    "ground_depth_points": 4000,
+    "ground_source": "rear_aligned_depth_ransac",
+    "ground_plane_b": [
+     0.14839759295552093,
+     0.024145270865261626,
+     0.9886329755272433,
+     0.6083546335180562
+    ]
+   }
+  },
+  {
+   "state": "waiting",
+   "count": 0,
+   "reason": "no time-matched feedback",
+   "sequence": 10,
+   "angle_deg": null,
+   "delta_mm": null,
+   "residual_deg": null,
+   "height_residual_mm": null,
+   "epoch": 13.22,
+   "t": 25.939999999999998,
+   "qd_max": 0.00013145503173395807,
+   "gyro_norm": 1.7258058088765782e-05,
+   "arm": [
+    0.013010017385570312,
+    2.0458528591914082,
+    -1.5289577780060135,
+    0.18871443300378724,
+    0.012187156464856307,
+    -0.01317058506725666
+   ],
+   "ground": {
+    "ground_inlier_ratio": 0.99575,
+    "ground_rms_m": 2.7561849232877694e-08,
+    "ground_depth_points": 4000,
+    "ground_source": "rear_aligned_depth_ransac",
+    "ground_plane_b": [
+     0.1484026193104497,
+     0.024144920095632336,
+     0.9886322296058193,
+     0.6083591919363329
+    ]
+   }
+  }
+ ],
+ "calls": 0,
+ "max_blend": 0.0,
+ "max_relief": 0.0,
+ "relief_ticks": 0
+}

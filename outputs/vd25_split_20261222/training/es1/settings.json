@@ -1,0 +1,43 @@
+{
+ "name": "es1",
+ "generations": 80,
+ "directions": 12,
+ "threads": 14,
+ "batch": 8,
+ "check": 10,
+ "horizon": 500,
+ "valhorizon": 640,
+ "device": "cuda",
+ "stage": "joint",
+ "initial": "",
+ "sigma": 0.43,
+ "lr": 0.16,
+ "seed": 883025,
+ "source_actor": "12b3d637642529b85a41ce5676d09e815a2e1ed1f1b94d8d56addce9386f26c8",
+ "models": {
+  "end.mjb": "23ecad8e0afe30ad2d9e47bb0081dfc61eebeaff4cb09b231eb81e799cea1dff",
+  "end.npz": "75d757164119b13765f4d0d7fcd74458a1cfc7397f9e39ff160154635afd1538",
+  "heavier.mjb": "c809a5308003984f23923c94f80b00a9a381a7d83e288eb85f576b585a7e5c24",
+  "heavier.npz": "329ace277d63a2a15f5d72062722c24ef80606aed8887519c90b01d4384336c4",
+  "lighter.mjb": "86746f37c4d59147f2017e2d3237678f531eeb34806fe71330385a9c346df8fa",
+  "lighter.npz": "a77d44bea1e91634d04b238addfdd2f3ccb72d7666d344e8138a177563548f7a",
+  "longer.mjb": "e5d03200a1fc0309e9a4eb58d0153a53959239d88381ee4e7dfe63363e2abac6",
+  "longer.npz": "d15187466b4e61e9ef764d3d8530c6e20252c222bdc6dc58f1592ce788bc3394",
+  "recent.mjb": "6ed6271140d1382fad349e96531ce0a42d3378584e6c685b799b13177231805e",
+  "recent.npz": "eeba86db4f667ad19992cfe44a85a72ea59de58b89f71df310ae54fcb937b2bb",
+  "shorter.mjb": "0d75d6470d20d298c828d7a6acc7ec902eceea91051e3eed311da12fedd13b41",
+  "shorter.npz": "57070282b409cea9bf58d839d0a3ec4568b17dcf0495baf700f87d1050c60ba6"
+ },
+ "code": {
+  "arena.cpp": "e92103c897703720cfc6032c6aeaba8c260e28561a16d27de5f474e49741161e",
+  "batch.py": "803ee57651bb7f9b19d600612fee86ede73ffe5ae325ab43c120e0d45c176c70",
+  "experiment.py": "537e74ff641a09766f1873b5cb7a04bdef10102afb0a3bc9422d4e67264a8904",
+  "perception.py": "6204daacd16865b016dc631da6ce9f57424cb9e40a601d6988bf87fed20b8626",
+  "policy.py": "e047e5b0df061cc8ceb9fd95919f061c604c11131d0dd36e9376b476039406e8",
+  "prepare.py": "a608ed0a920e3671127b023018742be02d3121ed6de2905eb4ae4fbc570a8e28",
+  "scores.py": "579c80fb7dae9a4c5b5a0d9941e167f5bee3e23d5f8c5f1aca6f8e32eb3cbf65",
+  "train.py": "7a8d519179c8a72eabe6b3fa5e8c780cf176fbbc27bf0b7076fb319933ad14fb"
+ },
+ "noise": "f4ba7c9ea8400a1287e8599fa7d8af1b1cee4339bdf9f41e95db9fd0b8c0599f",
+ "sensor": "eecb67637a3019b13a5cfc441b463b9e55da88f33c3eba075ff65a4b1358a1cc"
+}

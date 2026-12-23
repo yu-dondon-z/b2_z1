@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VD25 · B2 + Z1 高度闭环验证</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1119;--panel:#121d2a;--line:#26384a;--fg:#e8f0f9;--muted:#a3b7cc;--a:#5be3c1;--b:#80bdff;--warn:#ffcd7a;--fail:#ff9089}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,"Noto Sans CJK SC","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+body>header{position:sticky;top:0;z-index:8;background:#0c141ef8;border-bottom:1px solid var(--line)}
+header>div,main{width:min(1380px,95%);margin:auto}header>div,nav,.row,.ctl,.chipset{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div,.row{justify-content:space-between}
+header>div{min-height:57px}nav{gap:20px}nav a{font-size:14px;color:var(--muted)}.ident{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:.4px}.mark{font:700 14px ui-monospace,monospace;background:var(--a);color:#0e2732;padding:6px 9px;border-radius:6px}
+a{color:var(--b);text-decoration:none}a:hover{text-decoration:underline;color:#c4f9fc}button,select,input{font:inherit}button,select{font-size:14px;border:1px solid #334b62;background:#18283a;color:#dbe8f6;border-radius:8px;cursor:pointer;max-width:100%;padding:6px 11px;min-height:34px}
+button:hover,select:hover{background:#23374a}button.on{background:#143b38;color:var(--a);border-color:#347a70}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--b);outline-offset:3px}
+main{padding-bottom:35px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.4vw,34px);line-height:1.35;letter-spacing:.5px;margin-bottom:9px}
+h2{font-size:20px;letter-spacing:.1px}h3{font-size:16px}p{line-height:1.75}.muted,small,.note,figcaption{color:var(--muted)}small,.note,figcaption{font-size:13px}.ok{color:var(--a)}.blue{color:var(--b)}.warn{color:var(--warn)}.fail{color:var(--fail)}
+.intro{margin:26px 0 17px}.eyebrow{color:var(--b);font:600 12px/1.5 ui-monospace,monospace;letter-spacing:1.4px;margin-bottom:9px}.pill{border:1px solid #435372;border-radius:24px;padding:4px 12px;color:#bdd5ec;font-size:13px}
+.cards,.focus,.cols,.mini{display:grid;gap:16px}.cards,.mini{grid-template-columns:repeat(4,minmax(0,1fr))}.focus{grid-template-columns:minmax(0,1.52fr) minmax(365px,1fr);margin-top:16px}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel,.card{min-width:0;border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:20px}
+.card{padding:17px 20px}.card strong{font:650 clamp(26px,2.5vw,36px)/1.35 "Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:6px 0;display:block}
+.card .label{font-size:14px;color:#c2d4e6}.card:first-child{background:linear-gradient(110deg,#183348,#122331)}.card:nth-child(2){background:linear-gradient(110deg,#143334,#112833)}
+section.panel,section.cols{margin:17px 0}.notice{margin:16px 0;background:#272524;border-left:3px solid var(--warn);border-radius:3px 9px 9px 3px;padding:11px 16px;color:#ebdac2;font-size:14px}.notice span{margin-right:10px;font-weight:600}
+.ctl,.chipset{gap:8px}.pill,.nowrap{white-space:nowrap}.ctl>label{color:var(--muted);font-size:13px}.ctl input{accent-color:var(--a);vertical-align:-2px}.chipset{padding:12px 0}.chipset button{padding:5px 10px;font-size:13px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#071016;object-fit:contain;border-radius:9px}.videofooter{margin:12px 0 6px}.videofooter button{font-size:12px;padding:4px 8px;min-height:27px}
+#movieNote{min-height:41px}.titleline{margin-bottom:12px}.titleline p,.titleline .note{margin-top:5px}
+.track{height:9px;border-radius:6px;background:#2a394a;position:relative;margin-top:6px}.fill{height:100%;border-radius:6px}.old{position:absolute;height:15px;width:2px;top:-3px;background:#e3edf7;box-shadow:0 0 3px #000}
+.bar{margin:15px 0;font-size:14px}.bar b{font:600 15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}.legend{display:flex;gap:17px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);margin-top:10px}.legend span:before{content:"";background:var(--color);display:inline-block;width:12px;height:3px;margin:0 6px 3px 0;border-radius:3px}
+.flexline{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.spread{margin:14px 0}.gap{margin-bottom:14px}.meter{height:8px;display:flex;border-radius:10px;overflow:hidden;background:#2a394a;margin-top:9px}
+.wrap{overflow-x:auto;max-width:100%;scrollbar-color:#425977 #111c29}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;line-height:1.65}th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500;background:#101925}td:first-child,th:first-child{text-align:left}tbody tr:last-child td{border-bottom:0}
+tr.hit{color:var(--a);background:#13312f80}tbody tr:hover{background:#243548}td b{font-weight:600}td button{background:none;padding:2px 7px;font-weight:500;color:var(--b);font-size:13px;min-height:28px}
+#individual .wrap{max-height:386px}#individual thead{position:sticky;top:0;z-index:2}#individual tbody tr{cursor:pointer}
+.mini{gap:10px;margin:14px 0}.mini>div{padding:12px;border-radius:10px;border:1px solid #284058}.mini b{font-size:20px;font-weight:600;display:block}
+.plot{margin-top:18px;background:#0e1925;border:1px solid var(--line);border-radius:11px;padding:16px}.plot svg{width:100%;height:245px;display:block;cursor:crosshair;touch-action:pan-y}
+#plotInfo{min-height:25px;font:14px/1.7 ui-monospace,monospace}.axis{font-size:12px;fill:#b8cadb}.screen{display:block;width:100%;border-radius:8px;margin:12px 0}.split{padding-top:16px;border-top:1px solid var(--line);margin-top:16px}
+details{border-top:1px solid var(--line);padding:13px 0}summary{cursor:pointer;font-weight:600}details p{padding:9px 0 0;color:#b4c8dc}code{font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
+footer{font-size:13px;color:var(--muted);padding:2px 0 10px}.downloads a{display:inline-block;padding:7px 0;margin-right:20px}#noData{padding:16px}
+@media(max-width:1060px){.focus{grid-template-columns:1fr 1fr}.cards,.mini{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:16px}.ident{font-size:14px}.bar{font-size:13px;margin:12px 0}nav{gap:12px}}
+@media(max-width:850px){.focus,.cols{grid-template-columns:1fr}header>div{padding:10px 0;gap:9px}body>header{position:static}main,header>div{width:94%}nav{width:100%;gap:8px 15px;overflow:auto;flex-wrap:wrap;white-space:nowrap}nav a{font-size:13px}html{scroll-padding-top:10px}.titleline{align-items:flex-start}.intro{margin-top:18px}}
+@media(max-width:520px){.card,.panel{padding:13px}.card .label,.bar{font-size:13px}.cards,.mini,.row,.cols,.focus{gap:10px}.card strong{font-size:26px}small,.note,figcaption{font-size:12px}h2{font-size:18px}.intro p,.notice{font-size:13px}.plot{padding:10px}.plot svg{height:216px}.chipset button{padding:4px 8px}.mini b{font-size:18px}.pill{display:none}.eyebrow{letter-spacing:.5px}.notice{padding:10px}.bar .row{gap:6px}td,th{padding:8px 10px}.ctl {gap:6px}select{font-size:13px;padding:6px 8px}.mini>div{padding:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<body>
+<header><div><div class="ident"><span class="mark">VD25</span>B2 + Z1　高度闭环</div>
+<nav><a href="#start">总览</a><a href="#movie">录像</a><a href="#compare">版本对比</a><a href="#groups">分工况</a><a href="#individual">逐局曲线</a><a href="#field">实机旧录像</a><a href="#method">统计方法</a></nav></div></header>
+<main id="start">
+<div class="row intro"><div><div class="eyebrow">MUJOCO　 /　 VD25　 /　 TRIM2　 ·　 2026.12.23</div>
+<h1>枪口能保持在目标高度吗？</h1>
+<p class="muted">以管口下缘离地 45 ± 10 mm 为目标。主测试 10 组，每组 10 次，同条件对比。</p></div>
+<span class="pill">离线验证　·　实机部署未变更</span></div>
+<noscript>请使用启用 JavaScript 的浏览器打开本地文件，或查看 <a href="report.html">文字报告</a>。</noscript>
+<div id="cards" class="cards"></div>
+<div id="notice" class="notice"></div>
+<section class="focus">
+<div class="panel" id="movie">
+<div class="row"><h2>录像复核</h2><a id="videoLink" href="media/trim2_cycle.mp4">打开 MP4 ↗</a></div>
+<div class="chipset" id="films"></div><video id="film" muted playsinline controls preload="metadata" poster="media/trim2_cycle.jpg"></video>
+<div class="row videofooter"><div class="ctl" id="marks"></div><button id="slow">0.5 倍慢放</button></div>
+<p id="movieNote" class="note"></p>
+</div>
+<div class="panel" id="thresholds">
+<div class="row"><h2>同一帧的跟踪表现</h2><select aria-label="阈值工况" id="scope"></select></div>
+<p class="note spread" id="barNote"></p>
+<div id="bars"></div>
+<div class="legend"><span style="--color:var(--a)">新版 trim2</span><span style="--color:white">白线为原后摄辅助 depth1</span></div>
+<div class="split"><div class="row"><b>高度分布</b><span class="note">目标 35–55 mm</span></div><div id="dist"></div></div>
+</div>
+</section>
+<section class="panel" id="compare">
+<div class="titleline"><h2>五个版本，各 100 次</h2><p class="note">连续指标先逐局计算，再取完成局中位数。触地和最小净空覆盖全部流程。单位为 mm，速度标准差用 m/s。</p></div>
+<div class="wrap"><table id="versions"></table></div>
+<div class="mini" id="mini"></div>
+<p id="pairNote" class="note"></p>
+</section>
+<section id="groups" class="panel">
+<div class="titleline row"><div><h2>哪些工况最容易超差？</h2><div class="note">点选工况名查看这一组的原始结果。横偏按相同世界 x 坐标计算。</div></div>
+<div class="ctl"><label for="groupVersion">版本</label><select id="groupVersion"></select></div></div>
+<div class="wrap"><table id="bygroup"></table></div>
+<p class="notice" id="failureNote"></p>
+</section>
+<section class="panel" id="extra">
+<div class="row titleline"><div><h2>新增工况与故障测试</h2><div class="note" id="testNote"></div></div><select id="testSuite" aria-label="额外测试"></select></div>
+<div class="wrap"><table id="stress"></table></div>
+<p id="extraNote" class="note spread"></p>
+<details><summary>查看主视觉与接管保护的 8 项测试</summary>
+<div class="wrap"><table id="safety"></table></div><p class="note">这些测试主动使主视觉或传感器失效。准备阶段拒绝接管、行走中及时刹停并回到趴姿是各自预期结果。</p></details></section>
+<section class="panel" id="framing" hidden>
+<div class="row titleline"><h2>把后摄视野向上移有帮助吗？</h2><a href="framing.csv">取景对照 CSV</a></div>
+<p class="note">每格依次为原角度、向原画面上方旋转 1.5°、旋转 3°。每档 10 次。三个角度独立运行，原角度复用相同条件的已有记录。点击工况展开 +3° 的逐局对照。</p>
+<div class="wrap spread"><table id="angleTable"></table></div>
+<p class="note">辅助启用统计有过修正的局数。路径长度按每局有效后摄帧的中位数计算，再取组内中位数。高度和横偏仅统计完成局。仿真取景角度无法直接换算为实机安装角度。</p>
+<details><summary>查看三个角度的后摄原始裁剪</summary><a href="media/framing.png"><img class="screen" loading="lazy" src="media/framing.png" alt="两种安装位置的后摄取景和可见纸套像素高度对比"></a></details>
+</section>
+<section class="panel" id="optical" hidden>
+<div class="row titleline"><h2>深度缺点和图像模糊，各自影响多大？</h2><a href="optical_pairs.csv">逐局对照</a></div>
+<p class="note">从旧实机 29 帧提取深度空洞和纸套边缘的模糊程度，分别施加到仿真辅助测量。每行常规、近期估计和偏低安装各 10 次。点击一行展开对应的试验。</p>
+<div class="wrap spread"><table id="opticalTable"></table></div>
+<p id="opticalNote" class="notice"></p>
+<p class="note">单帧通过只表示这个采样点能参与辅助测量。多帧一致且其余门限满足，才可能启用修正。表中清晰基准复用既有记录，其余行单独运行。没有把旧录像的几何位置、真值或指令送给策略。</p>
+</section>
+<section class="panel" id="individual">
+<div class="row titleline"><div><h2>逐局记录和轨迹</h2><div class="note">点击一行对比同一路线上的两个版本。直接使用离线日志，无需联网。</div></div><button id="download">导出所选 CSV</button></div>
+<div class="ctl">
+<select id="suite" aria-label="测试集"></select><select id="variant" aria-label="版本"></select>
+<select id="scene" aria-label="工况"></select><label><input type="checkbox" id="failed"> 只看提前停止</label><label><input type="checkbox" id="below"> 高度达标帧 &lt; 80%</label><span id="count" class="note" aria-live="polite"></span></div>
+<div class="plot" id="chartBox">
+<div class="row gap"><h3 id="plotTitle"></h3><select id="feature" aria-label="显示曲线"><option value="0">管口离地 / mm</option><option value="1">有符号横偏 / mm</option><option value="2">切向速度 / m/s</option></select></div>
+<div class="row"><div id="legend" class="legend"></div><span class="note" id="windowNote"></span></div>
+<svg id="graph" role="img" aria-label="策略接管后的仿真轨迹折线图"></svg>
+<div id="plotInfo" class="blue"></div><div class="note" id="plotNote"></div>
+</div>
+<div class="wrap spread"><table id="trials"></table><div id="noData" hidden>此筛选下没有记录。</div></div>
+</section>
+<section class="panel" id="field">
+<div class="titleline"><h2>实机证据到哪一步了？</h2><p id="fieldNote"></p></div>
+<div class="cols">
+<div><a href="media/rear_examples.png"><img class="screen" loading="lazy" alt="R5R 原图和深度图的三个拒绝示例" src="media/rear_examples.png"></a><figcaption>R5R 的 33 帧行走画面中，23 帧能拟合圆柱，但下缘轮廓检查全部未过。图中黑色区域缺少有效深度。</figcaption></div>
+<div><a href="media/surface.png"><img class="screen" loading="lazy" alt="纸套表面取样位置与实测深度相对地面的高度" src="media/surface.png"></a><figcaption id="surfaceNote"></figcaption></div>
+</div>
+<div class="notice">纸套可能包住或短于实际出料口。旧录像缺少独立的离地参考，不能据此证明接触或确定实机净空。当前版本只供仿真评估。</div>
+<details><summary>看白纸边缘与圆管投影哪里对不上</summary>
+<div class="cols"><a href="media/contours.png"><img class="screen" loading="lazy" src="media/contours.png" alt="实机和受扰仿真的下缘轮廓差异"></a>
+<div><p id="geometryNote"></p><p>假设白纸外径在 50–62 mm 之间，亮度门限取 6 档。42 种组合中，每种至多有 1 帧符合单帧要求，未能连续启用修正。这个范围用于排查识别偏差，不能用来反推实物直径。</p><a href="sensitivity.csv">42 档假设检验</a> · <a href="contour_checks.csv">逐帧轮廓误差</a></div></div>
+</details>
+<a href="media/rear_replay.mp4">打开旧录像与深度复核 ↗</a>
+</section>
+<section class="panel" id="method">
+<div class="titleline"><h2>如何解读这些数字</h2></div>
+<details open><summary>完成一次流程需要满足什么条件？</summary><p>从趴姿起立，展臂、视觉检查、正常接管，走到计划停止时刻，未提前停车，未触发保护，管体无仿真接触，之后完成刹停、收臂和趴下。主测试计划行走 18 秒。按计划发送停止键不考察自动识别裂缝终点。80% 是额外显示的高度帧占比对比线。</p></details>
+<details><summary>为什么有 77.4%、70.6% 和 94.6% 三个数字？</summary><p>对每个完成局先算 2.4 秒起的高度达标帧占比，再取中位数，得到 77.4%。把 100 局全部 154,806 个有效采样直接合并，包括提前终止前的记录，得到 70.6%。仅看完成局 8 秒后，得到 94.6%。第三种算法排除了大部分起步和下降过程。未走路段没有计入帧数。</p></details>
+<details><summary>如何排除把视觉目标当成真值的误差？</summary><p id="truth"></p></details>
+<details><summary>训练和控制改动在哪里？</summary><p>冻结双分支主干、腿部输出和原控制增益。Z1 分支在现有速度、横向和高度反馈上加入小幅修正。新训练只拟合 20 个机械臂反馈系数。后摄纸套测量要经过地面配准、时间匹配、轮廓、管径和多帧一致性验证。常规修正最少 3 个不同采集帧，额外双向微调要求 6 帧。失效时按限速回退。全程不可见的安装不会主动下降。腿部仍可能受到机械臂动力学的间接影响。</p></details>
+<details><summary>这组仿真还没有覆盖什么？</summary><p>重复使用相同路线和种子便于配对。这里没有把所有运行合成独立成功率。未验证实机枪管弹性、真实载荷分布、出料控制、实际施工覆盖率、路面坡度、断缝或任意照明。新增组合单独报告。文件中保留了提前停止和高度从未达标的局。</p></details>
+<div class="downloads split"><a href="REPORT.md">详细报告</a><a href="results.csv">逐局 CSV</a><a href="conditions.csv">分组 CSV</a><a href="audit.json">校验汇总</a><a href="field_trim2.csv">实机旧帧复核</a><a href="surface.csv">纸套表面取样</a><a href="fault_checks.csv">保护记录</a><a href="identical.csv">回退核对</a></div>
+<div class="downloads split"><a href="media/trials.png">逐局结果图</a><a href="media/tracking_thresholds.png">达标率对比图</a><a href="fixed_replay.csv">固定输入回放</a><a href="segments.csv">分时段表现</a><a href="framing.csv">取景对照</a></div>
+<div class="downloads split"><a href="report.html">可打印报告</a><a href="early_stops.csv">提前停车明细</a><a href="samples.csv">100 Hz 数据索引</a><a href="raw_samples/primary/trim2.csv">新版主测试 100 Hz</a><a href="raw_samples/primary/depth1.csv">原版主测试 100 Hz</a><a href="sample_audit.json">独立复算结果</a></div>
+</section>
+<footer>VD25　/　MuJoCo 离线验证　·　所有图表数据内嵌。视频、原图和数据文件位于同一目录内。</footer>
+</main>
+<script>
+'use strict';
+const D=/*EVIDENCE*/;
+
+const $=id=>document.getElementById(id), esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const num=(v,k=1)=>Number.isFinite(v)?v.toFixed(k):'—', pct=(v,k=1)=>num(v,k)+'%', ct=x=>x.done+'/'+x.total;
+const strong=(v,c='ok')=>'<b class="'+c+'">'+v+'</b>', label=t=>D.labels[t]+' · '+t;
+const choices=(id,a,val)=>{const s=$(id);s.replaceChildren();a.forEach(([v,n])=>s.add(new Option(n,v)));if(val!==undefined)s.value=val;};
+function putTable(id,keys,rows){$(id).innerHTML='<thead><tr>'+keys.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr '+(r.attr||'')+'>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>'}
+const primary=D.studies.primary,t=primary.trim2.all,b=primary.depth1.all,pair=D.pairs['primary/depth1/trim2'];
+function init(){
+const o=D.optics;
+const c=D.contour;
+if(c.formal)$('geometryNote').textContent='在能拟合的 '+c.formal+' 帧中，'+c.short_left+' 帧左边的白纸轮廓比投影高出 2.5 像素以上。中间位置的偏差中位数仅为 '+num(c.median.middle,2)+' 像素。21 帧还同时低于 22 mm 的测量下限。这些读数无法证明实机触地。';
+if(o.full){
+ $('optical').hidden=false;
+ const rows=Object.entries(o.full).map(([k,x])=>[
+ '<button class="lensPick" data-k="'+k+'">'+o.titles[k]+'</button>',ct(x),x.enabled+'/'+x.total,pct(x.pass_pct),
+ pct(x.height_45_10_pct),pct(x.pooled_h),pct(x.simultaneous_pct),num(x.minimum),x.contact]);
+ putTable('opticalTable',['独立对照','完成','辅助启用','单帧通过','高度达标','全部帧高度','同帧三项','最小净空','触地局'],rows);
+ const both=o.pairs.refine_combined.height_45_10_pct,blur=o.pairs.refine_defocus.height_45_10_pct;
+ $('opticalNote').textContent='清晰画面 '+o.clean_same+' 对逐帧指令与轨迹一致。逐对比较，局部亮度处理在单独模糊时的高度达标率变化中位数为 +'+num(blur.q50)+' 个百分点，叠加空洞后为 +'+num(both.q50)+' 个百分点（'+both.positive+' 局改善，'+both.unchanged+' 局持平，'+both.negative+' 局下降）。旧实机仍为 '+c.local_eligible+'/'+c.field_frames+' 帧通过。';
+ $('opticalTable').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+    const k=btn.dataset.k;
+    $('testSuite').value=k.startsWith('refine_')?'refine':'transfer';drawStress();
+    if(k==='clean'){pick('end','primary','trim2');return}
+    pick('end_'+k.replace('refine_',''),$('testSuite').value,'trim2');
+ });
+}
+if(Object.keys(D.views).length){
+ $('framing').hidden=false;
+ const lines=Object.entries(D.views).map(([k,sets])=>{
+   const three=f=>['same','view15','view30'].map(key=>f(sets[key])).join(' / ');
+   return ['<button class="anglePick" data-k="'+k+'">'+D.groups[k]+'</button>',three(r=>r.done),three(r=>r.enabled),
+   three(r=>num(100*r.path_p50)),three(r=>num(r.height_45_10_pct)),three(r=>num(r.p95_mm))];
+ });
+ putTable('angleTable',['工况','完成局','辅助启用','后摄路径 / cm','高度达标 / %','横偏 P95 / mm'],lines);
+ $('angleTable').querySelectorAll('button').forEach(btn=>btn.onclick=()=>pick(btn.dataset.k,'view30','trim2'));
+}
+const summary=[
+ ['完整流程',ct(t),'次','两次提前停车均与前摄缺线有关','blue'],
+ ['高度达标帧',pct(t.height_45_10_pct),'','原后摄辅助 '+pct(b.height_45_10_pct)+'　·　完成局中位数','ok'],
+ ['三项同时达标',pct(t.simultaneous_pct),'','高度、横偏和速度　·　完成局中位数','ok'],
+ ['旧实机行走帧通过测量检查',D.field.qualified+'/'+D.field.tracking,'帧','不能据此下调实机枪口','warn']];
+$('cards').innerHTML=summary.map(([text,n,u,x,color])=>'<div class="card"><div class="label">'+text+'</div><strong class="'+color+'">'+n+' <small>'+u+'</small></strong><small>'+x+'</small></div>').join('');
+$('notice').innerHTML='<span class="warn">流程完成与高度达标要分开看</span>100 次里只有 '+t.completed80+' 次走完且高度达标帧达到 80%。高位安装看不清纸套，10 次都走完，高度达标帧均为 0%。';
+choices('scope',[['all','全部主测试'],...D.order.map(k=>[k,D.groups[k]])],'all');
+$('scope').onchange=drawBars;drawBars();
+const versions=D.tags.map(k=>{let a=primary[k].all; const ar=[label(k),ct(a),a.contact,num(a.minimum),pct(a.height_45_10_pct),pct(a.pooled_h),pct(a.steady_height_pct),num(a.steady_std,2),num(a.p95_mm,1),num(a.tcp_std,4),pct(a.simultaneous_pct)];if(k==='trim2')ar.attr='class="hit"';return ar});
+putTable('versions',['版本','完成','触地局','最小净空','高度达标','高度合并帧','8 秒后达标','8 秒后高度标准差','横偏 P95','速度标准差','同时达标'],versions);
+$('mini').innerHTML=[
+  ['同场景高度改善',pair.height_45_10_pct.positive+'/'+pair.matched,'另 '+pair.height_45_10_pct.unchanged+' 组持平'],
+  ['按前进距离加权',pct(t.height_by_x_pct),'原版 '+pct(b.height_by_x_pct)],
+  ['稳定段高度波动',num(t.steady_std,2)+' mm','原版 '+num(b.steady_std,2)+' mm'],
+  ['支撑脚滑移',num(t.slip_mm_per_m,2)+' mm/m','原版 '+num(b.slip_mm_per_m,2)+' mm/m']
+].map(([x,v,n])=>'<div><small>'+x+'</small><b>'+v+'</b><small>'+n+'</small></div>').join('');
+$('pairNote').textContent='原版指 depth1。先按同工况、同路线、同种子配对。高度改善指该局在目标范围内的帧占比增加。刹停俯仰峰峰值从 '+num(b.brake_pitch_pp,2)+'° 变为 '+num(t.brake_pitch_pp,2)+'°，横偏 P95 从 '+num(b.p95_mm,1)+' 变为 '+num(t.p95_mm,1)+' mm。';
+choices('groupVersion',D.tags.map(k=>[k,label(k)]),'trim2');$('groupVersion').onchange=drawGroups;drawGroups();
+const extra=Object.keys(D.suites).filter(k=>k!=='primary'&&D.studies[k]&&D.studies[k].trim2);
+choices('testSuite',extra.map(k=>[k,D.suites[k]]),extra[0]);$('testSuite').onchange=drawStress;drawStress();
+putTable('safety',['异常项目','策略调用次数','保护行为','接管后时间','最小净空'],D.protections.map((x,i)=>[
+ ['静态深度全缺','底盘未静止','机械臂未静止','状态过期','地面复核失败','行走中深度丢失','行走中深度错位','相机重置'][i],x.calls,
+ strong(x.calls?'停车并趴下':'拒绝接管'),x.calls?num(x.stop,2)+' s':'—',x.calls?num(x.gap)+' mm':'—']));
+$('fieldNote').textContent=D.field.runs+' 段历史录像共 '+D.field.n+' 帧。行走阶段的 '+D.field.tracking+' 帧里，完整通过辅助测量要求的有 '+D.field.qualified+' 帧。';
+const s=D.surface.r5r_all;$('surfaceNote').textContent='28 帧能提取表面深度。其中 '+s.below35_both+' 帧在内缩 4 和 7 像素时，低位读数都小于 35 mm。点击查看原图。';
+$('truth').textContent='策略只看传感器和视觉输入。评分在运行后读取管体最低点和路面曲线。按 100 Hz 计算离地 35–55 mm、同世界 x 的横偏绝对值 ≤20 mm、切向速度 0.15–0.25 m/s，三项都满足才计入同时达标。单独的横偏 P95 按控制时钟自 2 秒起统计。独立抽查 '+D.geometry.poses.toLocaleString('zh-CN')+' 个姿态，每个圆口取 512 点复算，最大差 '+num(D.geometry.rim_max_mm,6)+' mm。此项只验证几何计算。';
+}
+function drawBars(){
+const k=$('scope').value,find=tag=>(k==='all'?primary[tag].all:primary[tag].groups[k]).thresholds;
+const p=find('trim2'),old=find('depth1');
+$('barNote').textContent='合并 '+p.frames.toLocaleString('zh-CN')+' 帧，含提前停车前的记录。使用仿真真值。';
+$('bars').innerHTML=[
+['y5','横偏 ≤ 5 mm','#70b1ff'],['y10','横偏 ≤ 10 mm','#88d28b'],['y15','横偏 ≤ 15 mm','#ebbd50'],['y20','横偏 ≤ 20 mm','#b3d2fd'],
+['z5','离地误差 ≤ 5 mm','#bf9ade'],['z10','离地误差 ≤ 10 mm','#49d7ad'],
+['v50','沿线速度 0.15–0.25 m/s','#5eafd5'],['joint','三项同时达标','#e4e9ff']].map(([key,txt,c])=>
+'<div class="bar" title="原后摄辅助 '+pct(old[key])+'"><div class="row"><span>'+txt+'</span><b>'+pct(p[key])+'</b></div><div class="track"><div class="fill" style="width:'+p[key]+'%;background:'+c+'"></div><i class="old" style="left:clamp(0px,'+old[key]+'%,100% - 2px)"></i></div></div>').join('');
+const seg=[['偏低',p.low,'#ff9b8d'],['达标',p.z10,'#5be3c1'],['偏高',p.high,'#ffcd7a']];
+$('dist').innerHTML='<div class="meter">'+seg.map(([_,v,c])=>'<div style="width:'+v+'%;background:'+c+'"></div>').join('')+'</div><div class="legend">'+seg.map(([txt,v,c])=>'<span style="--color:'+c+'">'+txt+' '+pct(v)+'</span>').join('')+'</div>';
+}
+function pick(k,suite,tag){
+ $('failed').checked=false;$('below').checked=false;$('suite').value=suite;fillVariants(tag,k);
+ $('individual').scrollIntoView({block:'start'});
+}
+function drawGroups(){
+ const tag=$('groupVersion').value;
+ const cells=D.order.map(k=>{const q=primary[tag].groups[k],r=primary.depth1.groups[k];
+ const change=q.height_45_10_pct-r.height_45_10_pct;
+ return ['<button class="pick" data-k="'+k+'">'+D.groups[k]+'</button>',q.done===q.total?ct(q):strong(ct(q),'fail'),tag==='line1'||tag==='hold1'?'—':q.enabled+'/'+q.total,
+ num(q.minimum),num(q.steady_height),strong(pct(q.height_45_10_pct),q.height_45_10_pct>75?'ok':'warn'),
+ (change>0?'+':'')+num(change),pct(q.steady_height_pct),num(q.p95_mm),pct(q.simultaneous_pct),q.completed80+'/'+q.total]});
+ putTable('bygroup',['主测试工况','完成','辅助启用','最小净空','8 秒后离地','高度达标','较 depth1 / 百分点','8 秒后达标','横偏 P95','同时达标','走完且高度 ≥80%'],cells);
+ $('bygroup').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{ $('scope').value=btn.dataset.k;drawBars();pick(btn.dataset.k,'primary',tag)});
+ $('failureNote').textContent='新版在种子 8210 和 8211 分别于接管后 12.08 秒和 12.96 秒保护停车。两次均为前摄近处连续线不足，后摄仍然有效。大偏角组完成 8/10。';
+}
+function drawStress(){
+ const suite=$('testSuite').value;
+ if(!suite)return;
+ const tests=D.studies[suite],base=tests.depth1?'depth1':'steady1';
+ const ref=tests[base],edge=suite==='edges',view=suite.startsWith('view');
+ const transfer=suite==='transfer',refine=suite==='refine';
+ const comparator=refine?'原轮廓':transfer?'清晰':edge?'无扰动':view?'原角度':base;
+ const rows=Object.keys(tests.trim2.groups).map(k=>{
+ const r=tests.trim2.groups[k];
+ let a;
+ if(view)a=primary.trim2.groups[k]||D.studies.reserved.trim2.groups[k];
+ else if(edge)a=k.startsWith('longer')?primary.trim2.groups.longer:D.studies.geometry.trim2.groups.mid_up;
+ else if(refine&&!k.endsWith('_normal'))a=D.studies.transfer.trim2.groups[k];
+ else if(transfer||refine)a=primary.trim2.groups[k.split('_')[0]];
+ else a=ref.groups[k];
+ return ['<button class="stresspick" data-k="'+k+'">'+(suite==='duration'?'60 s · 120 ms':D.groups[k])+'</button>',ct(a),ct(r),r.enabled+'/'+r.total,r.up+' / '+r.down,pct(a.height_45_10_pct),strong(pct(r.height_45_10_pct),r.height_45_10_pct>=70?'ok':'warn'),num(r.steady_height),pct(r.simultaneous_pct),num(r.minimum),r.contact]});
+ putTable('stress',['工况',comparator+' 完成','trim2 完成','启用','额外抬升 / 下调',comparator+' 高度','trim2 高度','8 秒后离地','同时达标','最小净空','触地局'],rows);
+ $('stress').querySelectorAll('button').forEach(btn=>btn.onclick=()=>pick(btn.dataset.k,suite,'trim2'));
+ $('testNote').textContent='每档 10 次。对照采用 '+(refine?'相同光学条件下的原始轮廓算法':transfer?'同安装清晰画面的 trim2':edge?'同安装无扰动的 trim2':view?'相同安装、原相机角度的 trim2':label(base))+'。辅助启用表示该局有过修正。';
+ $('extraNote').textContent={
+ transfer:'原形空洞按纸套高度及每行宽度映射。等量打乱在每张输入图上保留相同的缺失点数，随机重排位置。模糊程度依次使用旧录像的边缘宽度。',
+ refine:'在模糊画面里按附近白纸和背景的亮度重新寻找边缘。保留原深度、原轮廓验收要求和控制参数。各列为完成局的中位数或全组计数。',
+ reserved:'30 组新组合在确定参数后生成，改变起步姿态、弯道、枪重、夹持点、相机安装高度与机械臂延迟。两种版本用同一组输入条件。偏高组合最容易受后摄视野限制。',
+ view15:'只将后摄视轴朝原画面上方偏转 1.5°。实际图像经过独立渲染，控制器仍须重新通过地面配准。相对角度仅适用于此仿真模型。',
+ view30:'只将后摄视轴朝原画面上方偏转 3°。高位近乎不可见组即使能看到纸套，超出允许偏差仍不给予额外下调。',
+ edges:'高低安装分别叠加 13 帧缺失、噪声或系统深度偏差。仅扰动纸套辅助测量，主视觉保持原输入。',
+ geometry:'固定改变管口位置和载荷，沿用主测试中的 10 条路线。位置取自仿真设定。',
+ heldout:'改变策略接管后的 Z1 指令延迟。相机采集周期 300 ms，交付延迟 350 ms。三档使用相同种子。',
+ duration:'接管后行走 60 秒，沿用延迟组 120 ms 档的路线和种子，主要查看误差是否随时间累积。',
+ rim:'只扰动辅助测量。主相机和地面识别继续正常工作。第 40–52 帧的缺失持续约 3.9 秒。',
+ hard:'只改变辅助深度、彩色裁剪或对应时间戳。未启用修正时仍能完成流程，高度可能全程不达标。',
+ bias:'两种低位安装的辅助深度额外减去 20 mm。用于检查深度偏差会不会误触发下调。'
+ }[suite];
+}
+
+
+const road={left:'左弯',right:'右弯',straight:'直线'}, v=$('film');
+let chosen=[],focus=-1,playing=0,lastT=8,scaleX=null;
+D.rows.forEach((r,i)=>r.id=i);
+function fillVariants(prefer,subset='all'){
+ const s=$('suite').value;
+ const tags=D.tags.filter(t=>D.studies[s][t]);
+ choices('variant',tags.map(k=>[k,label(k)]),tags.includes(prefer)?prefer:tags[tags.length-1]);fillScenes(subset);
+}
+function fillScenes(prefer='all'){
+ const s=$('suite').value,tag=$('variant').value;
+ const group=s==='primary'?D.order:Object.keys(D.studies[s][tag].groups);
+ choices('scene',[['all','全部工况'],...group.map(k=>[k,D.groups[k]])],group.includes(prefer)?prefer:'all');drawRuns();
+}
+function drawRuns(){
+ const s=$('suite').value,tag=$('variant').value,group=$('scene').value;
+ chosen=D.rows.filter(x=>x.suite===s&&x.variant===tag&&(group==='all'||x.subset===group)&&(!$('failed').checked||!x.done)&&(!$('below').checked||x.height_45_10_pct<80));
+ chosen.sort((x,y)=>Number(x.done)-Number(y.done)||x.seed-y.seed);
+ $('count').textContent=chosen.length+' 局';
+ $('download').disabled=!chosen.length;
+ const rows=chosen.map(x=>{
+ const cells=[(D.curves[x.file]?'<button data-id="'+x.id+'">'+x.seed+'</button>':x.seed),D.groups[x.subset],road[x.road]||x.road,
+  x.done?strong('完成'):strong('提前停车','fail'),num(x.stop_time,2),num(x.gap_min),pct(x.height_45_10_pct),pct(x.height_by_x_pct),pct(x.steady_height_pct),num(x.steady_std,2),
+  num(x.p95_mm),num(x.tcp_mean,3),pct(x.simultaneous_pct),x.arm_ms,num(x.mass,2)];
+ cells.attr='data-id="'+x.id+'"';return cells;
+ });
+ putTable('trials',['种子','工况','地形','结果','停车 / s','最小净空','高度达标','按距离','8 秒后达标','高度标准差¹','横偏 P95','均速 m/s','同时达标','Z1 延迟 ms','载荷 kg'],rows);
+ $('noData').hidden=chosen.length!==0;
+ $('trials').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{const r=D.rows[Number(tr.dataset.id)];if(D.curves[r.file]){show(r.id);$('chartBox').scrollIntoView({block:'nearest'})}});
+ const r=chosen.find(x=>x.id===focus)||chosen[0];
+ $('chartBox').hidden=!r||!D.curves[r.file];
+ if(!$('chartBox').hidden)show(r.id);
+ $('individualCaption').textContent='¹ 高度标准差按 8 秒后统计。距离统计仅累计喷口首次前进到的新 x 区间。';
+}
+function series(x){
+ const s=atob(D.curves[x.file]);
+ const values=Uint8Array.from(s,c=>c.charCodeAt(0));
+ const out=new DataView(values.buffer),k=Number($('feature').value);
+ return Array.from({length:values.length/6},(_,i)=>out.getInt16(i*6+2*k,true)/(k===2?10000:10));
+}
+function show(id){
+ focus=id;
+ const r=D.rows[id];
+ $('trials').querySelectorAll('tbody tr').forEach(el=>el.classList.toggle('hit',Number(el.dataset.id)===id));
+ const other=r.variant==='depth1'||r.variant==='line1'?'trim2':r.variant==='hold1'?'line1':D.studies[r.suite].depth1?'depth1':r.variant==='steady1'?'trim2':'steady1';
+ const view=r.suite.startsWith('view'),edge=r.suite==='edges';
+ const otherwise=x=>x.variant==='trim2'&&x.seed===r.seed&&x.model===r.model;
+ const transfer=r.suite==='transfer',refine=r.suite==='refine';
+ let b;
+ if(view)b=D.rows.find(x=>otherwise(x)&&['primary','reserved'].includes(x.suite)&&x.subset===r.subset);
+ else if(edge)b=D.rows.find(x=>otherwise(x)&&['primary','geometry'].includes(x.suite)&&x.subset===r.model);
+ else if(refine&&r.mode!=='normal')b=D.rows.find(x=>otherwise(x)&&x.suite==='transfer'&&x.mode===r.mode);
+ else if(transfer||refine)b=D.rows.find(x=>otherwise(x)&&x.suite==='primary'&&x.subset===r.model);
+ else b=D.rows.find(x=>x.suite===r.suite&&x.seed===r.seed&&x.subset===r.subset&&x.variant===other);
+ const compare=b&&D.curves[b.file]?[r,b]:[r];
+ const legend=x=>refine?(x===r?'局部亮度':'原轮廓'):transfer?(x===r?'光学扰动':'清晰基准'):view?(x===r?D.suites[r.suite]:'原角度'):edge?(x===r?'辅助测量受扰':'原测量'):label(x.variant);
+ $('plotTitle').textContent=D.groups[r.subset]+'　·　'+r.seed+'　'+road[r.road];
+ $('windowNote').textContent='接管后时间 / 秒　·　2.4 秒起计分';
+ $('legend').innerHTML=compare.map((x,i)=>'<span style="--color:'+(i?'#ffca78':'#55dfc0')+'">'+legend(x)+'</span>').join('');
+ const feature=Number($('feature').value),svg=$('graph');
+ const w=Math.max(230,svg.clientWidth),h=svg.clientHeight||245;
+ const x0=43,x1=w-9,y0=12,y1=h-29;
+ const traces=compare.map(series);
+ const bands=[[35,55],[-20,20],[.15,.25]],band=bands[feature];
+ const values=traces.flatMap(a=>a.slice(60));
+ let lo,hi;
+ if(feature===0){lo=0;hi=Math.max(100,Math.ceil(Math.max(...values)/20)*20)}
+ if(feature===1){hi=Math.max(60,Math.ceil(Math.max(...values.map(Math.abs))/20)*20);lo=-hi}
+ if(feature===2){lo=Math.min(-.1,Math.floor(Math.min(...values)*10)/10);hi=Math.max(.4,Math.ceil(Math.max(...values)*10)/10)}
+ const duration=r.horizon;
+ const xx=t=>x0+t/duration*(x1-x0),yy=z=>y1-(Math.max(lo,Math.min(hi,z))-lo)/(hi-lo)*(y1-y0);
+ let g='<rect x="'+x0+'" y="'+yy(band[1])+'" height="'+(yy(band[0])-yy(band[1]))+'" width="'+(x1-x0)+'" fill="#19443f"/>';
+ for(let i=0;i<=4;i++){
+ const value=lo+(hi-lo)*i/4,y=yy(value);
+ g+='<path d="M'+x0+','+y+'H'+x1+'" stroke="#2b4052"/><text class="axis" x="'+(x0-6)+'" y="'+(y+4)+'" text-anchor="end">'+num(value,feature===2?2:0)+'</text>'}
+ const ticks=duration>18?(w<525?[0,10,20,30,40,50,60]:[0,2.4,10,20,30,40,50,60]):(w<525?[0,2.4,6,10,14,18]:[0,2.4,4,6,8,10,12,14,16,18]);
+ for(const tm of ticks){
+ g+='<path d="M'+xx(tm)+','+y0+'V'+y1+'" stroke="'+(tm===2.4?'#7396bd':'#23384d')+'"/><text class="axis" x="'+xx(tm)+'" y="'+(y1+20)+'" text-anchor="middle">'+tm+'</text>'}
+ g+='<rect x="'+x0+'" y="'+y0+'" height="'+(y1-y0)+'" width="'+(xx(2.4)-x0)+'" fill="#66829925"/>';
+ for(let j=traces.length-1;j>=0;j--){
+  const pts=traces[j].map((v,i)=>num(xx(.04*i),2)+','+num(yy(v),2)).join(' ');
+  g+='<polyline points="'+pts+'" fill="none" stroke="'+(j?'#ffca78':'#55dfc0')+'" stroke-width="'+(j?1.55:1.95)+'" stroke-linejoin="round"/>';
+  if(!compare[j].done) g+='<path d="M'+xx(compare[j].stop_time)+','+y0+'V'+y1+'" stroke="#fd7469" stroke-width="2" stroke-dasharray="5 4"/>';
+ }
+ svg.innerHTML=g+'<path id="cursor" stroke="#eeeeef" opacity=".8" stroke-width="1"/>';
+ const units=[' mm',' mm',' m/s'][feature];
+ scaleX=timing=>{
+   const i=Math.max(0,Math.min(duration*25,Math.round(timing*25)));lastT=i*.04;
+   $('cursor').setAttribute('d','M'+xx(lastT)+','+y0+'V'+y1);
+   $('plotInfo').textContent=num(lastT,2)+' s　'+traces.map((a,j)=>((edge||view||transfer||refine)?legend(compare[j]):compare[j].variant)+'  '+(i<a.length?num(a[i],feature===2?3:1)+units:'已停车')).join('　/　');
+ };
+ scaleX(lastT);
+ const locate=e=>scaleX(duration*(e.clientX-svg.getBoundingClientRect().left-x0)/(x1-x0));
+ svg.onpointermove=locate;svg.onclick=locate;
+ const reason=r.done?'走完计划时长。':'提前停车。'+(r.reason.includes('front')?'前摄近处缺少连续线。':r.reason.includes('rear')?'后摄目标未通过检查。':'保护触发。');
+ $('plotNote').textContent=reason+'绿色带为目标范围。图上按 25 Hz 显示，纵轴范围以计分段确定，起步超范围会截顶。图中曲线只到各自停车时刻。';
+}
+$('download').onclick=()=>{
+ if(!chosen.length)return;
+ const keys=[...new Set(chosen.flatMap(r=>Object.keys(r)))].filter(k=>k!=='id');
+ const quote=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
+ const body='\ufeff'+[keys.join(','),...chosen.map(r=>keys.map(k=>quote(r[k])).join(','))].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/csv;charset=utf-8;'}));
+ a.download='vd25_'+$('variant').value+'_'+$('suite').value+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2500);
+};
+function playMovie(idx,autoplay=true){
+ playing=idx;const f=D.movies[idx];
+ v.pause();v.muted=true;v.poster='media/'+f.file+'.jpg';v.src='media/'+f.file+'.mp4';
+ v.onloadedmetadata=()=>{if(playing===idx)v.playbackRate=$('slow').classList.contains('on')?.5:1};
+ v.onerror=()=>{$('movieNote').textContent='此浏览器未能播放本地录像。请检查 media 子目录，或点击“打开 MP4”使用本地播放器。'};
+ $('videoLink').href=v.src;$('movieNote').textContent=f.note;
+ $('films').querySelectorAll('button').forEach((el,i)=>{el.classList.toggle('on',i===idx);el.setAttribute('aria-pressed',i===idx)});
+ const e=f.events;
+ const marks=e?[['起立',e.standing_up],['展臂',e.arm_prepare_vd22],['行走',e.tracking],['停车',e.braking],['收臂',e.arm_return_vd22],['趴下',e.lowering]]:
+    (f.tag?[['开始计分',2.4],['稳定段',8],['接近停车',16]]:[['展臂',0],['开始行走',3.58],['查看纸套',7.4]]);
+ $('marks').replaceChildren();
+ marks.forEach(([txt,t])=>{const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{v.currentTime=t;v.play().catch(()=>{})};$('marks').append(b)});
+ if(f.id!==undefined){
+  const btn=document.createElement('button');btn.textContent='对应曲线 ↓';btn.onclick=()=>{const r=D.rows[f.id];lastT=Math.min(18,Math.max(0,v.currentTime-(e?e.tracking:0)));focus=f.id;pick(r.subset,r.suite,r.variant);show(f.id)};$('marks').append(btn);
+ }
+ if(autoplay)v.play().catch(()=>{});
+}
+$('slow').onclick=()=>{v.playbackRate=$('slow').classList.toggle('on')?.5:1;$('slow').textContent=v.playbackRate===1?'0.5 倍慢放':'恢复原速'};
+D.movies.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.title;b.onclick=()=>playMovie(i);$('films').appendChild(b)});
+const hint=document.createElement('p');hint.id='individualCaption';hint.className='note';$('individual').append(hint);
+init();playMovie(0,false);
+choices('suite',Object.entries(D.suites).filter(([k])=>D.studies[k]&&D.studies[k].trim2),'primary');
+$('suite').onchange=()=>fillVariants($('variant').value);$('variant').onchange=()=>fillScenes();
+for(const k of ['scene','failed','below'])$(k).onchange=drawRuns;
+$('feature').onchange=()=>{if(!$('chartBox').hidden&&focus>=0)show(focus)};
+focus=D.movies[0].id;fillVariants('trim2');
+let resizeTimer;
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!$('chartBox').hidden&&focus>=0)show(focus)},80)});
+document.documentElement.dataset.loaded='yes';
+</script></body></html>
+

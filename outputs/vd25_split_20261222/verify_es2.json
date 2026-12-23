@@ -1,0 +1,39 @@
+{
+ "rig": {
+  "ticks": 1980,
+  "max_state_abs": 0.0
+ },
+ "transfer": 8.58306884765625e-06,
+ "split0": {
+  "sha256": "f7e06032df16962d193a18c594391ec16a823952e6485ecb66f22087446ce8e8",
+  "observations": 3200,
+  "direct_leg_target_effect": 0.0,
+  "arm_pairs_changed": 6400,
+  "arm_max_change": 1.7313098907470703,
+  "max_reloaded_abs": 0.0
+ },
+ "es1": {
+  "sha256": "945c33adba2eeda4ab681c8dfa46f9b0203f2791c209691a254bba49813b2d6d",
+  "observations": 3200,
+  "direct_leg_target_effect": 0.0,
+  "arm_pairs_changed": 6400,
+  "arm_max_change": 1.8029909133911133,
+  "max_reloaded_abs": 0.0
+ },
+ "iso1": {
+  "sha256": "f3ca3f37da287392f5f800c95caa631d1988d967f5edc1232738141ebdf9b3bd",
+  "observations": 3200,
+  "direct_leg_target_effect": 0.0,
+  "arm_pairs_changed": 6400,
+  "arm_max_change": 1.8323595523834229,
+  "max_reloaded_abs": 0.0
+ },
+ "es2": {
+  "sha256": "ace7c19b84d75b0d7dd4014a452be021c5952e23b80ec236809cc0c5d4d55f90",
+  "observations": 3200,
+  "direct_leg_target_effect": 0.0,
+  "arm_pairs_changed": 6400,
+  "arm_max_change": 1.861409306526184,
+  "max_reloaded_abs": 0.0
+ }
+}

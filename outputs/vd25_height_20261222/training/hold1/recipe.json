@@ -1,0 +1,16 @@
+{
+ "tag": "hold1",
+ "generations": 48,
+ "threads": 7,
+ "seed": 68134,
+ "base": "0c1f20236d4317f715406b47c62874cf5761742a0d070e047538d9e6fb99a5a7",
+ "warm": "d437bdb7d26d92c729f080fbb4489c9819ea7d588fea70def86b8c5afff15e0a",
+ "sources": {
+  "neutral.py": "1d6f8710268c3c8790b7ba4fda7a81a22d00c21d7f4655ae1f3c009a13f1ac58",
+  "fit_neutral.py": "c0a21fed01c7d0aad9a7e21fd76f9135b516cd18c1773f3c08fdbf88c2157324",
+  "residual.py": "fc757babc45aee4de6999e05f3c2011f5d37adf9b301c0da35d7cb3e7d9c0c3d",
+  "train_speed.py": "22b73bc1eb5f896265ff28e6e9530f54f0eda946bcd192e47173fad6b08769db",
+  "batch.py": "0082f959dfa1deea999ba874a1b2d52531ab784a9f01e6051a78ec2b50431f31",
+  "arena.cpp": "370ccf1219c40bed4df4d5807e112709df512cac1fe0109b9d07b1b0567a8f70"
+ }
+}

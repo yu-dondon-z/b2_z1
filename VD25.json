@@ -1,0 +1,12 @@
+{
+  "version": "VD25",
+  "family": "B2 + Z1",
+  "base_branch": "VF4",
+  "simulator": "MuJoCo 3.2.3",
+  "simulation_only": true,
+  "live_entry_available": false,
+  "prepare": "scripts/prepare_vd25.py",
+  "recipe": "scripts/diagnostics/vd25_split/recipe.py",
+  "baseline": "outputs/vd25_height_20261222/candidate.json",
+  "baseline_movie_sha256": "802aa02bedc9314073e9b4c9ae3cffaf9755f057654ce77df574a0a5090946d6"
+}

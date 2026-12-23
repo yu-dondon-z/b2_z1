@@ -1,0 +1,292 @@
+--- a/live_control.py
++++ b/live_control.py
+@@ -614,6 +614,14 @@
+                     q_obs, qd_obs, self.pipe.q0, prev_obs)
+                 elapsed_policy = now - self.s.policy_started
+                 balanced = self.balance is not None and self.balance.active and not decoupled
++                adapt_mount = False
++                if getattr(self, 'mount_adapter', False):
++                    adapt_mount = (balanced and self.mode == 'tracking' and visual is not None
++                                   and not visual.get('r5_rear_pause') and not visual.get('r5_front_pause'))
++                    if adapt_mount:
++                        self.lateral_relief.sample(elapsed_policy, float(obs[2]), float(obs[4]))
++                    else:
++                        self.lateral_relief.reset()
+                 if balanced and self.mode == 'tracking':
+                     self.balance.scale(obs, elapsed_policy)
+                 use_sym = (decoupled or (self.mode == 'tracking'
+@@ -622,7 +630,12 @@
+                 if use_sym:
+                     m_obs = mirror_observation70(obs)
+                     if hasattr(self.pipe, 'infer_batch') and 'infer' not in self.pipe.__dict__:
+-                        acts = self.pipe.infer_batch(np.stack([obs, m_obs]))
++                        if adapt_mount:
++                            from vd24_mount import paired_actions
++                            acts = paired_actions(self.pipe.infer_batch, obs, mirror_observation70,
++                                                  float(visual['startup_blend']), self.lateral_relief.weight)
++                        else:
++                            acts = self.pipe.infer_batch(np.stack([obs, m_obs]))
+                         a_raw, a_mir = np.asarray(acts[0], dtype=float), mirror_action18(acts[1])
+                     else:
+                         a_raw, _ = self.pipe.infer(obs)
+--- a/live_vision.py
++++ b/live_vision.py
+@@ -119,7 +119,7 @@
+ 
+ 
+ def worker(root, device, interface, incoming, outgoing, stop, display=False, run_dir=None, history_events=None,
+-           short_mode=False, record_window=None):
++           short_mode=False, record_window=None, hover_epoch=None):
+     os.environ['OMP_WAIT_POLICY'] = 'PASSIVE'
+     os.environ['OPENBLAS_NUM_THREADS'] = '1'
+     import cv2
+@@ -139,6 +139,11 @@
+             from rear_history import RearHistory
+             recorder = RearHistory(run_dir, history_events)
+         pipe = Pipeline(device, load_actor=False)
++        camera_mount = None
++        if hover_epoch is not None:
++            from vd14_motion_compensation import LegKinematics
++            from vd24_mount import HoverCamera
++            camera_mount = HoverCamera(LegKinematics(root/'model/robot.urdf', pipe.cfg['joint_names']))
+         # Restore VD12 multi-component fallback on live board without foot-force odometry
+         p_old = pipe.perception
+         rear_type = BoardRearPerception
+@@ -261,7 +266,12 @@
+                 fm['intrinsic_matrix'] = decoded['k'].tolist()
+                 # A depth rejection can happen before the rear detector runs.
+                 prior_mask = getattr(pipe.perception.segmenter, 'last_diagnostic_mask', None)
+-                packet = pipe.packet(fm,fi,rm,r['image'],r['depth'])
++                if camera_mount is None:
++                    packet = pipe.packet(fm,fi,rm,r['image'],r['depth'])
++                else:
++                    sample = min(rows, key=lambda h:abs(h['b2_receipt']-r['received']))
++                    packet, rm = camera_mount.capture(
++                        pipe.packet, fm, fi, rm, r['image'], r['depth'], sample, hover_epoch.value)
+                 now_done = time.monotonic()
+                 latest(outgoing,dict(kind='packet',packet=packet,completed=now_done))
+                 if recording is not None:
+--- a/profile.json
++++ b/profile.json
+@@ -81,8 +81,9 @@
+   "default_no_odometry_clearance_m": 0.045,
+   "measured_tool_properties": false,
+   "motion_enabled": false,
+-  "live_entry_available": true,
++  "live_entry_available": false,
+   "hardware_qualified": false,
+-  "release": "vd24_pc4_20261222_r5r",
++  "r5s_offline_adapter": true,
++  "release": "vd24_pc4_20261222_r5s",
+   "policy_arm_handover": "R5"
+ }
+--- a/run_real.py
++++ b/run_real.py
+@@ -35,7 +35,7 @@
+ from contextlib import nullcontext
+ from vd24_step_guard import stop_notice
+ from vd24_preview import PhaseCadence, waiting_for_walk, entry_geometry
+-from vd24_cycle import WalkingGuard, SameFrameFit
++from vd24_cycle import SameFrameFit
+ from vd24_capture import update_window
+ from vision_timing import control_diagnostics
+ from live_geometry import MountedClearance, AboveBaseClearance, ReferenceUnfoldGuard
+@@ -219,7 +219,8 @@
+     use_preview = (args.reference_unfold and args.enable_policy_arm and args.sdk_arm_cycle
+                    and not args.short_path and not args.prepare_only and not args.sdk_stand_only)
+     if use_preview:
+-        guard_class = WalkingGuard
++        from vd24_mount_guard import MountedWalkingGuard
++        guard_class = MountedWalkingGuard
+         pipe.frame_fit_factory = SameFrameFit
+     guard = guard_class(ROOT/'model/robot.urdf',pipe.cfg['joint_names'])
+     if args.reference_unfold:
+@@ -241,8 +242,12 @@
+     record_enabled = (args.reference_unfold and not camera_disabled and not args.prepare_only
+                       and os.environ.get("VD24_RECORD", "1") != "0")
+     record_window = context.RawArray('d', [-1., -1.]) if record_enabled else None
++    from vd24_mount import hover_epoch
++    mount_epoch = context.RawValue('d', -1.) if use_preview and engine.mount_adapter else None
++    mount_info = None
+     camera = context.Process(target=worker,args=(str(ROOT),args.device,args.interface,incoming,outgoing,stop,
+-                                               args.display,str(out),history_events,args.short_path,record_window))
++                                               args.display,str(out),history_events,args.short_path,record_window,
++                                               mount_epoch))
+     use_motion = bool(not args.prepare_only and args.foot_order is not None and args.newtons_per_count is not None)
+     pump = FeedbackPump(lib,pipe,None if camera_disabled else incoming,
+                         args.foot_order,args.newtons_per_count,allow_motion=use_motion)
+@@ -318,7 +323,7 @@
+             print('双摄行走：VD24控制底盘和Z1。需先展臂，禁用单前摄行走。',flush=True)
+         if gait:
+             engine.s.clock = time.monotonic
+-            print('R5R 步态保护已加载。若触发制动，须检查记录，不会自动恢复行走。',flush=True)
++            print('R5S 步态保护已加载。若触发制动，须检查记录，不会自动恢复行走。',flush=True)
+         deadline, notice, startup = time.monotonic(), 0., time.monotonic()
+         cadence = PhaseCadence(deadline)
+         last_dispatch = None
+@@ -619,6 +624,14 @@
+                         raise RuntimeError('pre-acquisition actuator fault; ownership was not acquired: '+str(exc)) from exc
+                     elif key == '9':break
+                     if not engine.acquired and pump.error:raise
++                if mount_epoch is not None:
++                    engine.hover_since = hover_epoch(mount_epoch.value, engine.mode, engine.preparation.phase, now)
++                    mount_epoch.value = engine.hover_since
++                    floor = (packet or {}).get('r5s_floor') or {}
++                    floor_notice = (floor.get('state'), floor.get('count'), floor.get('reason'))
++                    if engine.mode in ('arm_prepare_vd22','ready') and floor_notice != mount_info:
++                        mount_info = floor_notice
++                        print('[R5S] 后摄地面复核', *floor_notice, flush=True)
+                 update_window(record_window, engine.mode, engine.preparation.phase, now)
+                 if packet and (packet.get('rear') or {}).get('sequence') is not None:
+                     if engine.mode == 'tracking' and history_events[0] == -1:
+@@ -661,6 +674,10 @@
+                            prepare_only=args.prepare_only,actor_loaded=pipe.actor is not None,
+                            motion_history_enabled=pump.enable_motion.is_set(),
+                            camera_pair_valid=bool(packet is not None and packet.get('valid')),
++                           r5s_floor=(packet or {}).get('r5s_floor'),
++                           r5s_leg_relief=(engine.lateral_relief.weight if mount_epoch is not None else None),
++                           gyro_b=np.asarray(sensor['gyro_b']).tolist(),
++                           gravity_b=np.asarray(sensor['gravity_b']).tolist(),
+                            arm_phase=engine.preparation.phase,
+                            vision_valid=bool(visual and visual.get('measurement_valid')),
+                            rear_pause=bool(visual and visual.get('r5_rear_pause')),
+@@ -714,7 +731,7 @@
+                 if trip_notice and last_trip is None:
+                     last_trip = engine.monitor.reason
+                     log.flush()
+-                    print('[R5R] '+trip_notice, flush=True)
++                    print('[R5S] '+trip_notice, flush=True)
+                 changed = engine.balance and hint != last_hint
+                 last_hint = hint
+                 if walk_feedback:
+@@ -832,6 +849,8 @@
+     parser.add_argument('--foot-order',type=lambda x:list(map(int,x.split(','))))
+     parser.add_argument('--newtons-per-count',type=float)
+     args = parser.parse_args()
++    if args.run:
++        parser.error('R5S 仅供离线复核。白纸端面与真实喷口的位置尚未核实，未启动运动控制。')
+     if args.short_path and (not args.enable_policy_arm or args.foot_order is not None
+                             or args.newtons_per_count is not None):
+         parser.error('--short-path requires VD24-ARM without foot odometry')
+@@ -865,8 +884,8 @@
+     torch.set_num_threads(1)
+     pipe = Pipeline(args.device,load_actor=not args.prepare_only)
+     validate_profile(pipe.cfg)
+-    if pipe.cfg.get('release') != 'vd24_pc4_20261222_r5r':
+-        raise ValueError('R5R release mismatch')
++    if pipe.cfg.get('release') != 'vd24_pc4_20261222_r5s':
++        raise ValueError('R5S release mismatch')
+     if tuple(pipe.cfg['joint_names']) != JOINTS:
+         raise ValueError('VD22 actor/native joint order differs from historical support controller')
+     if pipe.actor is not None:
+--- a/stationary.sh
++++ b/stationary.sh
+@@ -1,16 +1,4 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
+-cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+-if [[ $# != 0 || ! -t 0 || ! -t 1 || $(hostname -s) != unitree-b2-pc4 ]]; then
+-    echo '仅允许在 PC4 前台终端无参数运行。' >&2
+-    exit 2
+-fi
+-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+-echo 'VD24 原地测试：禁用相机、策略和行走；确认后会启动 Z1 通信，初始被动状态可能失去支撑。'
+-echo '确认 B2 已趴稳、Z1 已收折且工具有机械承托，平地及展臂范围清空，独立急停可用，无其他控制程序。'
+-echo '松开手柄。等底盘反馈就绪后 A 起立，站稳后 Y 展臂；停稳后 B 自动收臂再趴下。X 请求中止。'
+-echo '保持终端连接；Ctrl+C 会释放控制，不是停车。任何条件不满足请直接回车取消。'
+-read -r -t 120 -p '现场确认以上条件后输入 VD24 并回车：' confirm || exit 1
+-[[ $confirm == VD24 ]] || exit 1
+-exec ../venv/bin/python -B run_real.py --run --prepare-only --sdk-prepare --sdk-arm-cycle \
+-    --reference-unfold --supported-passive --level-ground-confirmed
++echo 'R5S 为离线候选版本，实物喷口、负载和全过程净空尚未核实。请使用 check_offline.sh 或 check_installation.py。' >&2
++exit 2
+--- a/tests/test_r5k_gait.py
++++ b/tests/test_r5k_gait.py
+@@ -122,7 +122,7 @@
+ 
+     def test_fixed_release(self):
+         profile = json.loads((ROOT / "profile.json").read_text())
+-        self.assertEqual(profile["release"], "vd24_pc4_20261222_r5r")
++        self.assertEqual(profile["release"], "vd24_pc4_20261222_r5s")
+         self.assertFalse(profile["hardware_qualified"])
+         self.assertEqual(
+             profile["actor_sha256"], "12b3d637642529b85a41ce5676d09e815a2e1ed1f1b94d8d56addce9386f26c8"
+--- a/vd24_board.py
++++ b/vd24_board.py
+@@ -27,6 +27,10 @@
+     from vision_timing import VISION_MAX_CAPTURE_AGE_S
+     if engine.prepare_only:
+         return key, None
++    if getattr(engine, "mount_adapter", False):
++        from vd24_mount import verified
++        if not verified(packet, getattr(engine, 'hover_since', -1.)):
++            return (None if key == '2' else key), None
+     healthy = (not engine.arm_degraded and not sensor.get('fault', True)
+                and not sensor.get('repeated_moving_feedback')
+                and 0 <= now-sensor['b2_receipt'] < .05 and 0 <= now-sensor['z1_receipt'] < .1)
+--- a/vd24_capture.py
++++ b/vd24_capture.py
+@@ -1,4 +1,4 @@
+-"""R5R diagnostic recording. No robot SDK, control output, or camera ownership.
++"""R5S diagnostic recording. No robot SDK, control output, or camera ownership.
+ 
+ Only the control process writes the two monotonic boundaries. Capture callbacks
+ publish immutable buffers to a bounded, lossy queue inside the vision process.
+@@ -206,7 +206,7 @@
+         start, end = self.window
+         data = dict(
+             schema="vd24_vision_v1",
+-            release="vd24_pc4_20261222_r5r",
++            release="vd24_pc4_20261222_r5s",
+             drop_events=list(self.drop_events.copy()),
+             start=start,
+             stop=end,
+--- a/vd24_gait_control.py
++++ b/vd24_gait_control.py
+@@ -165,4 +165,8 @@
+         from vd24_balance import install
+ 
+         install(engine)
++        engine.mount_adapter = getattr(pipe, "cfg", {}).get("r5s_offline_adapter") is True
++        if engine.mount_adapter:
++            from vd24_mount import LateralRelief
++            engine.lateral_relief = LateralRelief()
+     return engine
+--- a/visual.sh
++++ b/visual.sh
+@@ -1,33 +1,4 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
+-cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+-if [[ $# -gt 1 || ! -t 0 || ! -t 1 || $(hostname -s) != unitree-b2-pc4 ]]; then
+-    echo '仅允许在 PC4 前台终端运行，可选参数为 HOLD 或 SHORT。' >&2
+-    exit 2
+-fi
+-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+-echo 'VD24 R5R 双摄视觉测试。前台命令直接启动硬件通信。初始 Z1 被动，必须有机械承托。'
+-echo 'R5R 步态保护。枪管保持原模型，偏角未标定。未复核实物和全过程净空前请勿起立、展臂或行走。'
+-echo '确认已趴稳收臂、平地无障碍、测试线贯穿前后视野，清空行走与展臂空间。'
+-echo '确认工具和软管已固定，有防跌保护和独立急停，未运行其他控制程序，手柄全部松开。'
+-echo 'A 起立 → 站稳 Y 展臂 → 双摄就绪，核对路线后按住 R1 点 Y → X 停车 → 停稳 B 收臂趴下。'
+-echo '目标速度 0.20 m/s；不保证无线断连停车。Ctrl+C 会释放控制，不要关闭终端。'
+-echo 'HOLD：首次行走验证，底盘跟踪，Z1保持参考位。'
+-echo 'VD24-ARM：底盘与Z1联动，需先完成行走验证并核实工具负载、净空、相机标定。'
+-echo '未标定足力：无里程计，联动视觉目标 45 mm，不是实测净空。'
+-echo 'R5 联动模式需先通过接管预检，提前按键无效。等双摄就绪提示后核对现场再操作。'
+-if (( $# == 0 )); then
+-    echo '启动 VD24-ARM R5R（1.12 m 后移作业点）。等待手柄指令，不自动起立。'
+-    options=(--enable-policy-arm)
+-elif [[ $1 == SHORT ]]; then
+-    echo 'R5R SHORT 仅供直线受控试验（1.12 m 作业点）。实机未验证。丢线或判弯可能制动。'
+-    options=(--enable-policy-arm --short-path)
+-elif [[ $1 == HOLD ]]; then
+-    echo '启动 HOLD。'
+-    options=()
+-else
+-    echo '参数无效，已取消。' >&2
+-    exit 2
+-fi
+-exec ../venv/bin/python -B run_real.py --run --sdk-prepare --sdk-arm-cycle \
+-    --reference-unfold --supported-passive --level-ground-confirmed "${options[@]}"
++echo 'R5S 为离线候选版本，实物喷口、负载和全过程净空尚未核实。请使用 check_offline.sh 或 check_installation.py。' >&2
++exit 2

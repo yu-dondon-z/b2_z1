@@ -10,3 +10,7 @@
 *.pt filter=lfs diff=lfs merge=lfs -text
 *.jit filter=lfs diff=lfs merge=lfs -text
 *.hdf5 filter=lfs diff=lfs merge=lfs -text
+
+# VD25 uses stock Git for compact TorchScript files and simulation clips.
+outputs/vd25_*/models/*/*.pt -filter -text -diff -merge
+outputs/vd25_*/media/*.mp4 -filter -text -diff -merge

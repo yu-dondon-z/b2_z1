@@ -98,3 +98,9 @@ outputs/
 .vscode/
 *.tar*
 test/
+
+# Reconstructed, pinned simulation dependencies
+/releases/vd24_pc4_20261218_r5j/
+/releases/vd24_pc4_20261222_r5r/
+/outputs/vd24_board/
+/outputs/vd25_*/

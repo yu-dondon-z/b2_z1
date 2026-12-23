@@ -1,0 +1,45 @@
+{
+ "kinematic_max": [
+  4.218847493575595e-15,
+  2.622603967328274e-09,
+  2.6645352591003757e-14,
+  7.793302891911935e-09
+ ],
+ "rig": {
+  "ticks": 1980,
+  "max_state_abs": 0.0
+ },
+ "transfer": 8.58306884765625e-06,
+ "speed1": {
+  "n": 5500,
+  "changed_pairs": 8458,
+  "leg_change": 0.0,
+  "off_abs_max": 0.0,
+  "export_abs_max": 1.9073486328125e-06,
+  "saturated": 0,
+  "arm_columns_norm": [
+   0.1503477245569229,
+   0.10920902341604233,
+   0.16358983516693115
+  ],
+  "invalid_tests": 16500,
+  "leg_width": 63,
+  "arm_width": 73
+ },
+ "speed2": {
+  "n": 5500,
+  "changed_pairs": 8432,
+  "leg_change": 0.0,
+  "off_abs_max": 0.0,
+  "export_abs_max": 1.430511474609375e-06,
+  "saturated": 0,
+  "arm_columns_norm": [
+   0.05823753774166107,
+   0.1310923993587494,
+   0.038240231573581696
+  ],
+  "invalid_tests": 16500,
+  "leg_width": 63,
+  "arm_width": 73
+ }
+}

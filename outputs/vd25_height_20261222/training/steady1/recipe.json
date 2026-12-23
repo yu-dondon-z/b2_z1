@@ -1,0 +1,17 @@
+{
+ "tag": "steady1",
+ "seed": 77631,
+ "threads": 7,
+ "generations": 88,
+ "backbone": "d2199757c9adce44ff58ddd1dbdea1056a31296babd052f4b1a8e7e1d83375d7",
+ "code": {
+  "residual.py": "fc757babc45aee4de6999e05f3c2011f5d37adf9b301c0da35d7cb3e7d9c0c3d",
+  "fit.py": "ce7eeaa02485251b08ef0547686b33a8da24b8dda7d77375f75ff40a1d434349",
+  "arena.cpp": "370ccf1219c40bed4df4d5807e112709df512cac1fe0109b9d07b1b0567a8f70",
+  "batch.py": "0082f959dfa1deea999ba874a1b2d52531ab784a9f01e6051a78ec2b50431f31",
+  "velocity.py": "e9b27f2c0dce60998e09f91274c3310fee370ec00ed8648d4d2df91336cf97eb",
+  "line.py": "972388d942eb38120494b145a5209f77cec44231dfdcfa6d04bd38ca27b4b189",
+  "train_speed.py": "22b73bc1eb5f896265ff28e6e9530f54f0eda946bcd192e47173fad6b08769db",
+  "depth_policy.py": "c174c8ade80d056bc535e7d3de05838cabe4115a5bdaa2083a6f0191d999f176"
+ }
+}
